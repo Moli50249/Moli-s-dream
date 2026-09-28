@@ -65,6 +65,16 @@ cd dist && python -m http.server 8000    # 打开 http://localhost:8000
    - 仓库名为 `你的用户名.github.io` → 地址是 `https://你的用户名.github.io`
    - 其他仓库名 → 地址是 `https://你的用户名.github.io/仓库名`
 
+**不想用 Actions 也行**：本地跑一次生成器，把产物放进仓库里的 `docs/` 一起提交——
+
+```bash
+./ssg content docs
+```
+
+然后在 **Settings → Pages → Build and deployment → Source** 选 **Deploy from a branch**，
+分支选 `main`、目录选 **`/docs`**，保存后一分钟左右就能访问。
+代价是每次改完内容要重新生成并提交一次 `docs/`（内容与 `dist/` 完全一样，只是换了个目录名）。
+
 **自定义域名**：`config.txt` 里填 `domain = example.com`（生成器会自动产出 `CNAME` 文件），再到域名服务商加一条 CNAME 记录指向 `你的用户名.github.io`。
 
 ## 页面结构
