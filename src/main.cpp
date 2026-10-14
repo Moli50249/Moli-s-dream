@@ -1239,9 +1239,12 @@ int main(int argc, char** argv) {
     // 5. 渲染并把"素材"写成文件（全部来自 src/*.cpp 里的字符串）
     const std::string page = render(webPageHtml(), ctx);
     writeTextFile(outDir / "index.html", page);
-    writeTextFile(outDir / "style.css", render(webStyleCss(), ctx));
-    writeTextFile(outDir / "site.js", webScriptJs());
-    writeTextFile(outDir / "fx.js", webFxJs());
+    const std::string style = render(webStyleCss(), ctx);
+    writeTextFile(outDir / "style.css", style);
+    const std::string script = webScriptJs();
+    writeTextFile(outDir / "site.js", script);
+    const std::string fx = webFxJs();
+    writeTextFile(outDir / "fx.js", fx);
 
     const std::string avatarSvg = buildAvatarSvg(ctx);
     writeTextFile(outDir / "avatar.svg", avatarSvg);
@@ -1257,8 +1260,10 @@ int main(int argc, char** argv) {
     std::cout << "[ssg] 查找索引: " << (hits.size() + secs.size()) << " 条（内容 "
               << hits.size() << " + 区块 " << secs.size() << "）\n";
     std::cout << "[ssg] 完成 -> " << outDir.string() << "\n";
-    std::cout << "[ssg] index.html " << page.size() << " 字节 / style.css "
-              << webStyleCss().size() << " 字节 / site.js " << webScriptJs().size()
-              << " 字节 / fx.js " << webFxJs().size() << " 字节\n";
+    // 这里打印的必须是"真正写出去的内容"长度：style.css 的模板里还有 {{accent}} 之类的占位符，
+    // 替换后长度会变，拿模板长度报数会和磁盘上的文件对不上，反而误导排查
+    std::cout << "[ssg] index.html " << page.size() << " 字节 / style.css " << style.size()
+              << " 字节 / site.js " << script.size() << " 字节 / fx.js " << fx.size()
+              << " 字节\n";
     return 0;
 }
