@@ -22,14 +22,14 @@ jobs:
       - name: 检出代码
         uses: actions/checkout@v4
 
-      - name: 配置 CMake
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
-
+      # 和 README 里本地那条命令完全一致：只用 g++，
+      # 不依赖 runner 上有没有 CMake、版本对不对（少一个变量）
       - name: 编译生成器
-        run: cmake --build build --config Release
+        run: g++ -std=c++17 -O2 -Wall -Wextra -Isrc src/*.cpp -o ssg
 
+      # 产物写进 dist/ 并只上传 dist/：src/ 和 content/ 不会混进发布目录
       - name: 生成静态站点
-        run: ./build/ssg content dist
+        run: ./ssg content dist
 
       - name: 配置 Pages
         uses: actions/configure-pages@v5

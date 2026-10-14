@@ -1,24 +1,28 @@
 # cpp-intro-site
 
-用 **C++ 写的静态站点生成器**做出来的自我介绍主页。生成器读 `content/` 里的配置和 Markdown，产出纯静态的 `dist/`，推到 GitHub Pages 就能访问。
+用 **C++ 写的静态站点生成器**做出来的自我介绍主页。生成器读 `content/` 里的配置和 Markdown，产出纯静态的 HTML / CSS / JS，推到 GitHub Pages 就能访问。
 
-这个项目里 **没有任何 `.html` / `.css` / `.js` 源文件**：页面骨架、样式表、动效脚本全部写在 `src/*.cpp` 里（raw string literal），由生成器直接写进 `dist/`。想看页面长什么样，就打开对应的 `.cpp`。
+这个项目里 **没有任何 `.html` / `.css` / `.js` 源文件**：页面骨架、样式表、动效脚本全部写在 `src/*.cpp` 里（raw string literal），由生成器写进输出目录。想看页面长什么样，就打开对应的 `.cpp`。
+
+**成品放在哪**：这个仓库的成品就放在**仓库根目录**——GitHub Pages 用分支模式直接发布根目录，所以改完内容跑一次 `./ssg content .` 就是线上看到的样子。走 GitHub Actions 的话，产物写进 `dist/` 并只上传 `dist/`（源码不会混进发布目录）。两种模式互不干扰，见下面「上线」。
 
 为什么是"生成器"而不是"C++ 跑在浏览器里"：GitHub Pages 只托管静态文件，不执行服务端程序。所以 C++ 在**构建期**工作——解析 Markdown、渲染模板、生成搜索索引、连头像 SVG 和像素吉祥物的点阵都是它算的，产物是零依赖的 HTML/CSS/JS，能被搜索引擎完整收录。
 
 ## 目录
 
 ```
-content/            ← 你只改这里
-  config.txt          站点配置（姓名、主题色、门的按钮文案…）
-  about.md            关于我（连续以「名字：」开头的行会变成对话气泡；
-                      末尾写 `- 名称 | 百分比` 会在最下面生成一条自评进度条）
-  skills.md           技能：## 分组（一个大框）/ - 名称 | 百分比（框里的小框）
-  projects.md         项目：每个 ## 一张卡片
-  timeline.md         经历：- 时间 | 标题 | 描述
-  avatar.jpg          头像（不放就用姓名首字生成的 SVG）
-  wallpaper.jpg       首屏壁纸（不放就是纯色背景）
-src/
+仓库根/                 ← 这里就是线上发布出来的东西（全是生成物，别手改）
+  index.html             页面骨架      ← src/web_page.cpp   生成
+  style.css              样式表        ← src/web_style.cpp  生成
+  site.js                行为          ← src/web_script.cpp 生成
+  fx.js                  特效          ← src/web_fx.cpp     生成
+  avatar.svg             没有头像图时用姓名首字画的
+  avatar.webp            头像          ← 从 content/ 复制过来
+  wallpaper.jpg          首屏壁纸      ← 从 content/ 复制过来
+  favicon.svg  .nojekyll
+  README.md  CMakeLists.txt  .gitignore  .gitattributes
+
+src/                  ← C++ 源码（根目录那些成品都是它们生成的）
   main.cpp            流程编排：读配置 → 解析内容 → 生成导航/索引/门/芯片栏 → 输出
   markdown.cpp        极简 Markdown 解析
   template.cpp        {{key}} 占位符替换
@@ -27,7 +31,20 @@ src/
   web_script.cpp      →  site.js      行为：主题、侧栏、导航、查找、进场编排、门、视差
   web_fx.cpp          →  fx.js        特效：像素火焰、光标粒子、芯片电流、像素 WELCOME
   assets.hpp          上面四个 cpp 的接口
-dist/               ← 生成结果，不要手改（已 gitignore）
+
+content/              ← 你只改这里
+  config.txt          站点配置（姓名、主题色、门的按钮文案…）
+  about.md            关于我（连续以「名字：」开头的行会变成对话气泡；
+                      末尾写 `- 名称 | 百分比` 会在最下面生成一条自评进度条）
+  skills.md           技能：## 分组（一个大框）/ - 名称 | 百分比（框里的小框）
+  projects.md         项目：每个 ## 一张卡片
+  timeline.md         经历：- 时间 | 标题 | 描述
+  avatar.jpg          头像（不放就用姓名首字生成的 SVG）
+  wallpaper.jpg       首屏壁纸（不放就是纯色背景）
+
+.github/workflows/deploy.yml   Actions 模式的工作流（放在别的地方不生效）
+
+dist/                 ← 本地/Actions 构建时的输出目录，已 gitignore
 ```
 
 ## 本地跑
@@ -48,6 +65,14 @@ g++ -std=c++17 -O2 -Isrc src/main.cpp src/markdown.cpp src/template.cpp \
 ./ssg content dist
 ```
 
+生成到哪，由第二个参数决定：
+
+| 命令 | 产物写到哪 | 什么时候用 |
+|---|---|---|
+| `./ssg content .` | 直接写进仓库根目录 | 分支模式发布：改完内容跑一次，提交推送就上线 |
+| `./ssg content docs` | 写进 `docs/`（目录会自己建） | 想让成品待在子目录里时 |
+| `./ssg content dist` | 写进 `dist/` | 本地预览；GitHub Actions 也是用它（`dist/` 已 gitignore） |
+
 预览：
 
 ```bash
@@ -59,21 +84,31 @@ cd dist && python -m http.server 8000    # 打开 http://localhost:8000
 
 ## 上线 GitHub Pages
 
-1. 在 GitHub 新建仓库，把整个目录推上去（**注意**：仓库里要带 `.github/workflows/deploy.yml`）。
-2. 仓库 → **Settings → Pages → Build and deployment → Source**，选 **GitHub Actions**。
-3. 推到 `main` 分支，Actions 会自动编译 → 生成 → 部署，几十秒后就能访问。
-   - 仓库名为 `你的用户名.github.io` → 地址是 `https://你的用户名.github.io`
-   - 其他仓库名 → 地址是 `https://你的用户名.github.io/仓库名`
+**这个仓库用的是分支模式**（成品就提交在仓库根目录）：
 
-**不想用 Actions 也行**：本地跑一次生成器，把产物放进仓库里的 `docs/` 一起提交——
+- **Settings → Pages → Build and deployment → Source** 选 **Deploy from a branch**
+- 分支 `main`、目录 **`/(root)`**，保存后访问 `https://moli50249.github.io/Moli-s-dream/`
+
+根目录里已经有 `index.html`，所以保存完就能打开，不用等构建。以后改内容的流程：
 
 ```bash
-./ssg content docs
+# 1. 改 content/ 里的文件
+# 2. 重新生成成品（直接写进仓库根目录）；没编译过就先编译生成器：
+#    g++ -std=c++17 -O2 -Isrc src/*.cpp -o ssg
+./ssg content .
+# 3. 提交推送，一分钟左右线上就更新
+git add -A && git commit -m "更新内容" && git push
 ```
 
-然后在 **Settings → Pages → Build and deployment → Source** 选 **Deploy from a branch**，
-分支选 `main`、目录选 **`/docs`**，保存后一分钟左右就能访问。
-代价是每次改完内容要重新生成并提交一次 `docs/`（内容与 `dist/` 完全一样，只是换了个目录名）。
+**想让 GitHub 每次自动构建（Actions 模式）**：把第 2 步交给 CI ——
+**Source** 改成 **GitHub Actions**，之后每次 push 到 `main`，`.github/workflows/deploy.yml`
+就会用 `g++` 编译生成器 → 把成品生成到 `dist/` → 只发布 `dist/`。
+注意工作流**必须放在 `.github/workflows/` 里**，丢在仓库根目录是不生效的。
+
+两种模式不打架：分支模式发布仓库根里提交好的成品，Actions 模式发布 `dist/` 里现构建的成品。选一种就行。
+
+- 仓库名为 `你的用户名.github.io` → 地址是 `https://你的用户名.github.io`
+- 其他仓库名 → 地址是 `https://你的用户名.github.io/仓库名`
 
 **自定义域名**：`config.txt` 里填 `domain = example.com`（生成器会自动产出 `CNAME` 文件），再到域名服务商加一条 CNAME 记录指向 `你的用户名.github.io`。
 
@@ -166,5 +201,5 @@ cd dist && python -m http.server 8000    # 打开 http://localhost:8000
 - `about.md` 里的对话格式：连续以「名字：」开头的行会渲染成一组聊天气泡，中间的空行不会打断分组；全角「：」和半角「:」都认。搜索时这些句子的关键词会带上说话人（搜"莫璃"能全找出来）。
 - `about.md` **没有注释语法**——里面的每一行都会渲染到页面上（`#` 开头是标题，比如开头的 `#个人简介`）。末尾的 `- 名称 | 百分比`（带竖线和数字）会被 C++ 收成"自评条"放在区块最下面，可以写多条；不带竖线的 `- xxx` 还是普通列表项。
 - 头像默认用姓名首字生成的 SVG。想放真照片，把图片命名为 `avatar.png`（或 `.jpg` / `.jpeg` / `.webp`）丢进 `content/`，生成器会自动复制并切换引用——不用改模板，重新生成也不会丢。
-- 门和 WELCOME 层会给整页加 `overflow` 控制；`dist/` 是生成物，改它没用，下次生成会被覆盖。
+- 门和 WELCOME 层会给整页加 `overflow` 控制；**仓库根目录里的那些成品和 `dist/` 都是生成物，别手改**——改 `content/` 或 `src/` 再重新生成，否则下次生成就被覆盖。
 - 构建配置（`CMakeLists.txt`、`.github/workflows/deploy.yml`）不是 C++：前者是编译器的输入，后者是 GitHub Actions 的格式要求。站点本身的源码 100% 在 `src/*.cpp`。

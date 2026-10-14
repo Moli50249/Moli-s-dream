@@ -95,7 +95,7 @@ std::string webPageHtml() {
       <p class="tagline">{{tagline}}</p>
       <div class="cta">
         <a class="btn btn-primary" href="#projects">看看我做过的</a>
-        <a class="btn" href="#core">核心面板</a>
+        <a class="btn" href="{{github}}" target="_blank" rel="noopener">GitHub</a>
         <a class="btn" href="mailto:{{email}}">联系我</a>
       </div>
       <ul class="hero-stats">{{stats}}</ul>
