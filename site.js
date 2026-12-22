@@ -766,15 +766,27 @@
     FX.welcome(w, "WELCOME!", then);
   }
 
-  // 首屏时钟：固定显示辽宁时间，不让访客的本地时区把"在线时间"带偏
+  // 首屏时钟：按访客自己的时区走，时间后面标出 UTC 偏移（如 UTC+8）
   function initClock() {
     var el = document.getElementById("hero-clock");
     if (!el) return;
+    try {
+      var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "本地时区";
+      el.title = tz + " · 访客本地时间";
+    } catch (e) { el.title = "访客本地时间"; }
+    function offsetText(d) {
+      var h = -d.getTimezoneOffset() / 60;
+      var sign = h >= 0 ? "+" : "-";
+      var a = Math.abs(h);
+      return "UTC" + sign + (a % 1 === 0 ? String(a) : a.toFixed(1));
+    }
     function tick() {
       try {
-        el.textContent = new Date().toLocaleTimeString("zh-CN", {
-          timeZone: "Asia/Shanghai", hour: "2-digit", minute: "2-digit", hour12: false
+        var now = new Date();
+        var t = now.toLocaleTimeString("zh-CN", {
+          hour: "2-digit", minute: "2-digit", hour12: false
         });
+        el.textContent = t + " " + offsetText(now);
       } catch (e) { el.textContent = ""; }
     }
     tick();

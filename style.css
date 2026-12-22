@@ -527,7 +527,7 @@ body.nav-open .nav-toggle i:nth-child(3) { transform: translateY(-5px) rotate(-4
   color: #fff;
   opacity: .92;
 }
-/* 首屏实时时钟：辽宁时间，按分钟更新 */
+/* 首屏实时时钟：访客本地时间 + UTC 偏移，按分钟更新 */
 .hero-clock {
   font-variant-numeric: tabular-nums;
   letter-spacing: .08em;

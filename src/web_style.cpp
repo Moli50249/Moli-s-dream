@@ -546,7 +546,7 @@ const char* kCssBody = R"CSS(/* ---------- 首屏：上方壁纸，向下淡入�
   color: #fff;
   opacity: .92;
 }
-/* 首屏实时时钟：辽宁时间，按分钟更新 */
+/* 首屏实时时钟：访客本地时间 + UTC 偏移，按分钟更新 */
 .hero-clock {
   font-variant-numeric: tabular-nums;
   letter-spacing: .08em;
