@@ -37,7 +37,7 @@ const char* kCssBase = R"CSS(/* 由 C++ 生成器（src/web_style.cpp）产出�
 
   --side-w: 258px;
   --radius: 16px;
-  --maxw: 1000px;
+  --maxw: 1120px;
 
   --ease-out: cubic-bezier(.22, .61, .36, 1);
   --ease-soft: cubic-bezier(.33, 1, .68, 1);
@@ -440,11 +440,11 @@ const char* kCssBody = R"CSS(/* ---------- 首屏：上方壁纸，向下淡入�
   isolation: isolate;
   overflow: hidden;
   display: grid;
-  grid-template-columns: 132px 1fr;
-  gap: clamp(20px, 3.4vw, 44px);
+  grid-template-columns: 152px 1fr;
+  gap: clamp(22px, 3.4vw, 48px);
   align-items: center;
-  min-height: min(74vh, 640px);
-  padding: clamp(58px, 8vw, 104px) clamp(22px, 4.6vw, 68px) clamp(48px, 6vw, 76px);
+  min-height: min(66vh, 580px);
+  padding: clamp(50px, 7vw, 88px) clamp(22px, 4.6vw, 68px) clamp(42px, 5vw, 64px);
 }
 
 /* 壁纸本体（有 content/wallpaper.* 时才有图） */
@@ -521,8 +521,8 @@ const char* kCssBody = R"CSS(/* ---------- 首屏：上方壁纸，向下淡入�
   animation: avatarGlow 5.5s ease-in-out infinite;
 }
 .avatar {
-  width: 132px; height: 132px;
-  border-radius: 26px;
+  width: 152px; height: 152px;
+  border-radius: 22px;
   object-fit: cover;
   border: 3px solid rgba(255, 255, 255, .5);
   box-shadow: 0 16px 46px rgba(0, 0, 0, .5);
@@ -666,10 +666,10 @@ main { padding: 0 clamp(14px, 2.4vw, 30px); }
 .block {
   position: relative;
   max-width: var(--maxw);
-  margin: clamp(16px, 2.2vw, 28px) auto;
-  padding: clamp(26px, 3.6vw, 46px) clamp(20px, 3.4vw, 44px);
+  margin: clamp(16px, 2vw, 22px) auto;
+  padding: clamp(24px, 3vw, 38px) clamp(20px, 3vw, 38px);
   border: 1px solid var(--panel-border);
-  border-radius: 20px;
+  border-radius: 16px;
   background: var(--panel);
   backdrop-filter: blur(15px) saturate(1.25);
   -webkit-backdrop-filter: blur(15px) saturate(1.25);
@@ -689,8 +689,8 @@ main { padding: 0 clamp(14px, 2.4vw, 30px); }
   display: flex;
   align-items: baseline;
   gap: 12px;
-  font-size: 23px;
-  margin-bottom: 22px;
+  font-size: 22px;
+  margin-bottom: 20px;
 }
 .block h2 .num {
   position: relative;
@@ -830,8 +830,8 @@ main { padding: 0 clamp(14px, 2.4vw, 30px); }
 
 .skill-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
 }
 
 /* 每个技能一个小框：进度条就长在框里 */
@@ -899,13 +899,13 @@ main { padding: 0 clamp(14px, 2.4vw, 30px); }
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-  gap: 15px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
 }
 .card {
   position: relative;
   overflow: hidden;
-  padding: 21px 21px 19px;
+  padding: 22px 22px 20px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--card);
@@ -958,7 +958,7 @@ main { padding: 0 clamp(14px, 2.4vw, 30px); }
   padding: 2px 0 0 26px;
   border-left: 2px solid var(--border);
 }
-.timeline li { position: relative; padding-bottom: 25px; }
+.timeline li { position: relative; padding-bottom: 20px; }
 .timeline li:last-child { padding-bottom: 0; }
 .timeline li::before {
   content: "";
@@ -988,7 +988,7 @@ main { padding: 0 clamp(14px, 2.4vw, 30px); }
   border: 1px solid color-mix(in srgb, var(--chip-line) 60%, transparent);
   background:
     radial-gradient(120% 130% at 50% 50%, color-mix(in srgb, var(--chip-bg) 92%, #0a1738) 0%, var(--chip-bg) 62%, #02040a 100%);
-  min-height: clamp(300px, 40vw, 396px);
+  min-height: clamp(280px, 34vw, 350px);
   box-shadow: inset 0 0 70px -20px color-mix(in srgb, var(--chip-line) 70%, transparent);
 }
 .board canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -1044,7 +1044,7 @@ footer {
 .footer-inner {
   max-width: var(--maxw);
   margin: 0 auto;
-  padding: 46px clamp(20px, 3vw, 40px);
+  padding: 36px clamp(20px, 3vw, 40px);
   text-align: center;
 }
 .footer-cta { font-size: 19px; font-weight: 600; margin-bottom: 13px; }
