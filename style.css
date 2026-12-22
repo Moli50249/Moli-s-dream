@@ -334,8 +334,38 @@ code {
 .side-link.active { color: var(--text); font-weight: 600; }
 .side-link.active .n { color: var(--accent); }
 
-.side-foot {
+/* 左下角时钟：占住导航和页脚之间的空白，时间和时区分行显示 */
+.side-clock {
   margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg-soft) 62%, transparent);
+}
+.sc-label {
+  font-size: 9.5px;
+  letter-spacing: .16em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.sc-time {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+.sc-zone {
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.side-foot {
+  margin-top: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -526,16 +556,6 @@ body.nav-open .nav-toggle i:nth-child(3) { transform: translateY(-5px) rotate(-4
   text-transform: uppercase;
   color: #fff;
   opacity: .92;
-}
-/* 首屏实时时钟：访客本地时间 + UTC 偏移，按分钟更新 */
-.hero-clock {
-  font-variant-numeric: tabular-nums;
-  letter-spacing: .08em;
-}
-.hero-clock::before {
-  content: "·";
-  margin: 0 8px;
-  opacity: .55;
 }
 .hero h1 {
   margin: 0;
@@ -753,6 +773,13 @@ main { padding: 0 clamp(14px, 2.4vw, 30px); }
   box-shadow: 0 3px 10px -3px color-mix(in srgb, var(--accent) 60%, transparent);
   user-select: none;
   transition: transform .25s var(--ease-out);
+}
+/* 有真实头像时对话气泡直接复用那张图，裁成圆形 */
+img.dlg-who {
+  display: block;
+  object-fit: cover;
+  border: 1px solid var(--panel-border);
+  background: var(--bg-soft);
 }
 .dlg:hover .dlg-who { transform: scale(1.07); }
 .dlg-text { margin: 0; color: var(--text); font-size: 15px; line-height: 1.75; }

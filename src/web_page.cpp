@@ -72,6 +72,12 @@ std::string webPageHtml() {
 {{nav}}
   </nav>
 
+  <div class="side-clock" aria-label="访客本地时间">
+    <span class="sc-label">YOUR TIME</span>
+    <b id="hero-clock" class="sc-time">--:--</b>
+    <span id="clock-zone" class="sc-zone">--</span>
+  </div>
+
   <div class="side-foot">
     <button id="theme-btn" type="button" aria-label="切换深浅色">
       <span id="theme-icon" aria-hidden="true">◐</span><em>主题</em>
@@ -89,7 +95,7 @@ std::string webPageHtml() {
       <img class="avatar" src="{{avatar}}" alt="{{name}}" width="132" height="132">
     </div>
     <div class="hero-text">
-      <p class="eyebrow">{{location}} · ONLINE <span id="hero-clock" class="hero-clock"></span></p>
+      <p class="eyebrow">{{location}} · ONLINE</p>
       <h1>{{name}}</h1>
       <p class="role">{{title}}</p>
       <p class="tagline">{{tagline}}</p>

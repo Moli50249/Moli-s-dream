@@ -766,14 +766,14 @@
     FX.welcome(w, "WELCOME!", then);
   }
 
-  // 首屏时钟：按访客自己的时区走，时间后面标出 UTC 偏移（如 UTC+8）
+  // 左下角时钟：按访客自己的时区走，时间与时区分两行显示
   function initClock() {
     var el = document.getElementById("hero-clock");
+    var zoneEl = document.getElementById("clock-zone");
     if (!el) return;
-    try {
-      var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "本地时区";
-      el.title = tz + " · 访客本地时间";
-    } catch (e) { el.title = "访客本地时间"; }
+    var tz = "本地时区";
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "本地时区"; } catch (e) { }
+    el.title = tz + " · 访客本地时间";
     function offsetText(d) {
       var h = -d.getTimezoneOffset() / 60;
       var sign = h >= 0 ? "+" : "-";
@@ -783,11 +783,11 @@
     function tick() {
       try {
         var now = new Date();
-        var t = now.toLocaleTimeString("zh-CN", {
+        el.textContent = now.toLocaleTimeString("zh-CN", {
           hour: "2-digit", minute: "2-digit", hour12: false
         });
-        el.textContent = t + " " + offsetText(now);
-      } catch (e) { el.textContent = ""; }
+        if (zoneEl) zoneEl.textContent = offsetText(now) + " · " + tz.split("/").pop().replace(/_/g, " ");
+      } catch (e) { el.textContent = "--:--"; }
     }
     tick();
     setInterval(tick, 30000);

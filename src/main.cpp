@@ -336,7 +336,8 @@ std::string buildSkills(const std::string& md, std::vector<Hit>& hits,
 
 // 关于我：连续以「名字：」开头的行会被渲染成对话，其余照常走 Markdown。
 // 末尾形如「- 名称 | 百分比」的行会收成"自评条"放在最下面（比如 小资历 | 100）。
-std::string buildAbout(const std::string& md, std::vector<Hit>& hits) {
+std::string buildAbout(const std::string& md, std::vector<Hit>& hits,
+                       const std::string& avatarRef) {
     std::string out;
     std::string plain;
     std::string bars;      // 攒起来的自评条，最后统一放到区块底部
@@ -415,8 +416,13 @@ std::string buildAbout(const std::string& md, std::vector<Hit>& hits) {
             const std::string label = who + "：" + text;
 
             out += "  <div class=\"dlg\" data-k=\"" + esc(label) + "\">\n";
-            out += "    <span class=\"dlg-who\" title=\"" + esc(who) + "\">" +
-                   esc(first) + "</span>\n";
+            if (!avatarRef.empty()) {
+                out += "    <img class=\"dlg-who\" src=\"" + esc(avatarRef) +
+                       "\" alt=\"" + esc(who) + "\" title=\"" + esc(who) + "\">\n";
+            } else {
+                out += "    <span class=\"dlg-who\" title=\"" + esc(who) + "\">" +
+                       esc(first) + "</span>\n";
+            }
             out += "    <p class=\"dlg-text\">" + inlineMd(first + "：" + raw) + "</p>\n";
             out += "  </div>\n";
 
@@ -1165,7 +1171,14 @@ int main(int argc, char** argv) {
     const std::string projectsMd = load("projects.md");
     const std::string timelineMd = load("timeline.md");
 
-    ctx["about"] = buildAbout(aboutMd, hits);
+    // 头像先确定，对话气泡要用同一张图当头像
+    const std::string avatarRef =
+        copyImage(contentDir, outDir, "avatar", {".png", ".jpg", ".jpeg", ".webp", ".gif"});
+    ctx["avatar"] = avatarRef.empty() ? "avatar.svg" : avatarRef;
+    ctx["avatar_shape"] = avatarRef.empty() ? "glyph" : "photo";
+    if (!avatarRef.empty()) std::cout << "[ssg] 头像: content/" << avatarRef << "\n";
+
+    ctx["about"] = buildAbout(aboutMd, hits, avatarRef);
     ctx["skills"] = buildSkills(skillsMd, hits, skillGroups);
     ctx["projects"] = buildProjects(projectsMd, hits);
     ctx["timeline"] = buildTimeline(timelineMd, hits);
@@ -1195,13 +1208,7 @@ int main(int argc, char** argv) {
     ctx["nav"] = buildNav(secs, hits);
     ctx["index"] = buildIndex(secs, hits);
 
-    // 3. 头像 / 壁纸
-    const std::string avatarRef =
-        copyImage(contentDir, outDir, "avatar", {".png", ".jpg", ".jpeg", ".webp", ".gif"});
-    ctx["avatar"] = avatarRef.empty() ? "avatar.svg" : avatarRef;
-    ctx["avatar_shape"] = avatarRef.empty() ? "glyph" : "photo";
-    if (!avatarRef.empty()) std::cout << "[ssg] 头像: content/" << avatarRef << "\n";
-
+    // 3. 壁纸
     const std::string wallpaperRef =
         copyImage(contentDir, outDir, "wallpaper", {".jpg", ".jpeg", ".png", ".webp"});
     ctx["wallpaper"] = wallpaperRef;
