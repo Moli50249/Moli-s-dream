@@ -89,7 +89,7 @@ std::string webPageHtml() {
       <img class="avatar" src="{{avatar}}" alt="{{name}}" width="132" height="132">
     </div>
     <div class="hero-text">
-      <p class="eyebrow">{{location}} · ONLINE</p>
+      <p class="eyebrow">{{location}} · ONLINE <span id="hero-clock" class="hero-clock"></span></p>
       <h1>{{name}}</h1>
       <p class="role">{{title}}</p>
       <p class="tagline">{{tagline}}</p>

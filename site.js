@@ -766,11 +766,50 @@
     FX.welcome(w, "WELCOME!", then);
   }
 
+  // 首屏时钟：固定显示辽宁时间，不让访客的本地时区把"在线时间"带偏
+  function initClock() {
+    var el = document.getElementById("hero-clock");
+    if (!el) return;
+    function tick() {
+      try {
+        el.textContent = new Date().toLocaleTimeString("zh-CN", {
+          timeZone: "Asia/Shanghai", hour: "2-digit", minute: "2-digit", hour12: false
+        });
+      } catch (e) { el.textContent = ""; }
+    }
+    tick();
+    setInterval(tick, 30000);
+  }
+
+  // 回到顶部：滚过一屏才出现，点击沿用页面自己的平滑滚动
+  function initBackTop() {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "back-top";
+    btn.className = "back-top";
+    btn.setAttribute("aria-label", "回到顶部");
+    btn.textContent = "↑";
+    document.body.appendChild(btn);
+    btn.addEventListener("click", function () {
+      var top = document.getElementById("top");
+      if (top) scrollToEl(top);
+    });
+    function onScroll() {
+      var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+      if (y > 620) btn.classList.add("show");
+      else btn.classList.remove("show");
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
   function boot() {
     // 这几件事得在门还盖着的时候就绪
     initTheme();
     initDrawer();
     initAnchors();
+    initClock();
+    initBackTop();
     paintMascot();
 
     var spy = Array.prototype.slice.call(document.querySelectorAll("main > section.block"));

@@ -527,6 +527,16 @@ body.nav-open .nav-toggle i:nth-child(3) { transform: translateY(-5px) rotate(-4
   color: #fff;
   opacity: .92;
 }
+/* 首屏实时时钟：辽宁时间，按分钟更新 */
+.hero-clock {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .08em;
+}
+.hero-clock::before {
+  content: "·";
+  margin: 0 8px;
+  opacity: .55;
+}
 .hero h1 {
   margin: 0;
   font-size: clamp(38px, 7vw, 62px);
@@ -882,6 +892,7 @@ main { padding: 0 clamp(14px, 2.4vw, 30px); }
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 16px;
+  counter-reset: proj;
 }
 .card {
   position: relative;
@@ -909,7 +920,22 @@ main { padding: 0 clamp(14px, 2.4vw, 30px); }
   pointer-events: none;
 }
 .card:hover::before { opacity: 1; }
-.card h3 { font-size: 17px; margin-bottom: 8px; }
+/* 项目卡片右上角自动编号，跟内容顺序走，不用手写 */
+.card::after {
+  counter-increment: proj;
+  content: counter(proj, decimal-leading-zero);
+  position: absolute;
+  right: 20px;
+  top: 17px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--accent) 68%, var(--muted));
+  pointer-events: none;
+}
+.card:hover::after { color: var(--accent); }
+.card h3 { font-size: 17px; margin-bottom: 8px; padding-right: 34px; }
 .card p { color: var(--muted); font-size: 14.5px; margin-bottom: .7em; }
 .card p:last-child { margin-bottom: 0; }
 .card ul {
@@ -959,6 +985,21 @@ main { padding: 0 clamp(14px, 2.4vw, 30px); }
 }
 .t-body h4 { font-size: 16px; margin: 0 0 4px; font-weight: 600; }
 .t-body p { color: var(--muted); font-size: 14.5px; margin: 0; }
+/* 当前那段经历打一个 NOW 标记 */
+.timeline > li:first-child::after {
+  content: "NOW";
+  position: absolute;
+  right: 0;
+  top: 2px;
+  padding: 3px 9px;
+  border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
 
 /* ---------- 核心面板：芯片 + 四周电流 ---------- */
 
@@ -1471,6 +1512,31 @@ footer {
   }
 }
 
+/* ---------- 回到顶部：往下滚一段才出现 ---------- */
+.back-top {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 45;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--muted);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity .25s, transform .25s, color .2s, border-color .2s;
+}
+.back-top.show { opacity: 1; transform: none; pointer-events: auto; }
+.back-top:hover { color: var(--accent); border-color: var(--accent); }
+
 /* ============================================================
    响应式
    ============================================================ */
@@ -1508,6 +1574,7 @@ footer {
   }
   .avatar { width: 104px; height: 104px; border-radius: 22px; }
   .board-hud { max-width: calc(100% - 28px); }
+  .back-top { right: 14px; bottom: 14px; }
 }
 
 @media (max-width: 560px) {
@@ -1529,7 +1596,7 @@ footer {
 
 @media print {
   .sidebar, .nav-toggle, .nav-scrim, #progress, #gate, #welcome,
-  .fx-layer, .hero-scan, .cta, .board { display: none !important; }
+  .fx-layer, .hero-scan, .cta, .board, .back-top { display: none !important; }
   .shell { margin-left: 0; }
   body { background: #fff; color: #000; }
   .hero::before, .hero::after { display: none; }
