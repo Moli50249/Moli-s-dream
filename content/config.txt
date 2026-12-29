@@ -1,8 +1,10 @@
 # 站点配置：一行一个 key = value，# 开头是注释
 
 name     = 莫璃
+brand    = Moli’s Dream
+school   = 沈阳理工大学
 title    = 编程学习者 / 独立项目实践者
-tagline  = 写点代码，做点工具，偶尔打游戏。目前在沈阳理工大学读书。
+tagline  = 写点代码，做点工具，偶尔打游戏。
 location = 辽宁 · 辽D
 email    = 1914304626@qq.com
 github   = https://github.com/Moli50249

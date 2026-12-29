@@ -28,34 +28,18 @@ window.FX = (function () {
     if (isNaN(n)) return [255, 255, 255];
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   }
-  function mix(a, b, k) {
-    return [Math.round(a[0] + (b[0] - a[0]) * k),
-            Math.round(a[1] + (b[1] - a[1]) * k),
-            Math.round(a[2] + (b[2] - a[2]) * k)];
-  }
-
-  var dirty = true;
   function retheme() {
     C = {
-      fx: [cssVar("--fx-a", "#d8f8ff"), cssVar("--fx-b", "#7fdcff"), cssVar("--fx-c", "#2e9bff"),
-           cssVar("--fx-d", "#12309a"), cssVar("--fx-e", "#060f2c")].map(hex2rgb),
-      cursor: [cssVar("--cur-a", "#9ef7ff"), cssVar("--cur-b", "#ff2e8b"), cssVar("--cur-c", "#ffd166")].map(hex2rgb),
-      chipBg: cssVar("--chip-bg", "#050b1c"),
       chipLine: hx(cssVar("--chip-line", "#1c3f8f")),
       chipPin: hx(cssVar("--chip-pin", "#3566d8")),
       chipGlow: hx(cssVar("--chip-glow", "#8fe3ff"))
     };
-    dirty = true;
   }
   // "r,g,b" 形式的字符串，方便直接拼 rgba()
   function hx(h) {
     var c = hex2rgb(h);
     return c[0] + "," + c[1] + "," + c[2];
   }
-  function rgba(rgb, a) {
-    return "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + "," + a + ")";
-  }
-
   /* ---------------- 画布尺寸 ---------------- */
 
   function fit(cv) {
@@ -71,275 +55,64 @@ window.FX = (function () {
     return { w: w, h: h, ctx: ctx, dpr: dpr };
   }
 
-  /* ============================================================
-     1. 像素火焰：从底部升起的几个大块 + 往上飘的小粒子
-     不做细节模拟，就是几块大方块从画面底部往上飘：
-       · 越往上颜色越暗（底部接近白青，顶部化进深蓝背景），也越透明
-       · 横向只做整格的左右轻摆，保证每一格都是硬边方块
-       · 另外撒一些更小更快的亮点往上窜，像火星
-     ============================================================ */
-
-  var fire = (function () {
-    var cv = null, ctx = null;
-    var W = 0, H = 0, cell = 18, cols = 0, rows = 0;
-    var ramp = null;                        // 量化好的颜色档，块按高度取色
-    var blocks = [], sparks = [];
-    var running = false, last = 0, t = 0, accB = 0, accS = 0;
-
-    // 5 档色标插值出 24 级色阶：k=0 是底部最亮，k=1 是顶部最暗
-    function buildRamp() {
-      var stops = C.fx || [];
-      var N = 24;
-      ramp = [];
-      for (var i = 0; i < N; i++) {
-        var k = i / (N - 1);
-        var p = k * (stops.length - 1);
-        var a = Math.floor(p), b = Math.min(a + 1, stops.length - 1);
-        var c = mix(stops[a], stops[b], p - a);
-        // 越往上越透明，免得在页面上半部糊成一片
-        ramp.push(rgba(c, Math.max(0, 1 - 0.78 * k).toFixed(3)));
+  // 仅在首次打开工作台时绘制一次。固定种子保证夜景不会随机跳动。
+  function paintSky(canvas) {
+    const ctx = canvas.getContext('2d');
+    let seed=50249;
+    const rnd=()=>{seed=seed*16807%2147483647;return seed/2147483647};
+    const block=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+    const palette=['#373567','#403970','#514584','#695295','#865f9f','#b476ae','#de89aa','#f9a389','#ffbf88'];
+    palette.forEach((c,i)=>block(0,i*9,320,22,c));
+    for(let i=0;i<75;i++){
+      const x=Math.floor(rnd()*320),y=Math.floor(rnd()*46);
+      block(x,y,1,1,'#ffe6bc');
+      if(i%12===0) {block(x-1,y,3,1,'#ffecbb');block(x,y-1,1,3,'#ffecbb')}
+    }
+    for(let i=0;i<16;i++){
+      const x=Math.floor(rnd()*320),y=30+Math.floor(rnd()*38);
+      const color=['#ffc18f88','#f9acc688','#edb8cd6b'][i%3];
+      block(x,y,12+Math.floor(rnd()*23),1,color);block(x+6,y-2,9,2,color);block(x-9,y+2,9,1,color)
+    }
+    for(let y=-13;y<=13;y++){
+      const size=Math.round(Math.sqrt(13*13-y*y));
+      block(247-size,27+y,2*size+1,1,y%4===0&&y>3?'#ffc38e':'#ffdf9c');
+    }
+    block(229,35,14,1,'#ffbfa6');block(250,38,20,1,'#ffd8af');
+    for(let l=0;l<3;l++){
+      const c=['#a26490','#665582','#40385e'][l];
+      for(let x=0;x<320;){
+        const w=4+Math.floor(12*rnd()), y=52+l*10+Math.floor(21*rnd());
+        block(x,y,w,92-y,c);
+        if(rnd()>.5) {block(x+1,y-3,3,3,c);block(x+2,y-8,1,6,c)}
+        for(let yy=y+3;yy<91;yy+=3)for(let xx=x+1;xx<x+w-1;xx+=3)if(rnd()>.66)block(xx,yy,1,1,rnd()>.45?'#ffd788':'#ceb1e0');
+        x+=w+1
       }
     }
-
-    function layout() {
-      var d = fit(cv);
-      W = d.w; H = d.h; ctx = d.ctx;
-      // 格子给得很大：整屏只有几十列，火焰就是"几个大块"而不是细碎火苗
-      cell = clamp(Math.round(W / 76), 14, 26);
-      cols = Math.max(10, Math.ceil(W / cell));
-      rows = Math.max(10, Math.ceil(H / cell));
-      blocks = [];
-      sparks = [];
-    }
-
-    function wantBlocks() { return clamp(Math.round(cols / 3), 8, 34); }
-
-    function spawnBlock(fromBottom) {
-      blocks.push({
-        x: (Math.random() * cols) | 0,
-        y: fromBottom ? rows + rand(0, 1.5) : rand(2, rows),   // 单位：格
-        vy: rand(1.1, 2.6),                                   // 格/秒
-        w: Math.random() < 0.34 ? 2 : 1,                      // 少数是两格宽的大块
-        h: Math.random() < 0.28 ? 2 : 1,
-        ph: Math.random() * 6.283,
-        amp: rand(0, 0.8)
-      });
-    }
-
-    function spawnSpark() {
-      sparks.push({
-        x: Math.random() * cols,
-        y: rows + rand(0, 2),
-        vx: rand(-0.5, 0.5),
-        vy: rand(2.6, 6.0),
-        age: 0,
-        life: rand(2.0, 4.0),
-        s: Math.random() < 0.35 ? 6 : 4                        // 小方块的边长（像素）
-      });
-    }
-
-    function step(dt) {
-      t += dt;
-
-      // 数量按屏宽来：宽屏多几块，手机上少几块
-      accB += dt;
-      if (blocks.length < wantBlocks() && accB > 0.07) { accB = 0; spawnBlock(true); }
-      accS += dt;
-      if (sparks.length < 110 && accS > 0.03) { accS = 0; spawnSpark(); }
-
-      ctx.clearRect(0, 0, W, H);
-
-      // 大块：往上飘，越飘越暗。升到大约 3/4 屏高就彻底暗掉，
-      // 所以火始终"贴着下边烧"，不会跑到页面顶部去
-      for (var i = blocks.length - 1; i >= 0; i--) {
-        var b = blocks[i];
-        b.y -= b.vy * dt;
-        var k = clamp((1 - b.y / rows) / 0.75, 0, 1);
-        if (k >= 1 || b.y < -2) { blocks.splice(i, 1); continue; }
-        var xi = b.x + Math.round(Math.sin(t * 1.4 + b.ph) * b.amp);
-        // 升到一半就收掉一格：像火苗往上收细，也不会一直是同样大的方块
-        var shrink = k > 0.6 ? 1 : 0;
-        var bw = Math.max(1, b.w - shrink) * cell;
-        var bh = Math.max(1, b.h - shrink) * cell;
-        ctx.fillStyle = ramp[clamp(Math.round(k * (ramp.length - 1)), 0, ramp.length - 1)];
-        ctx.fillRect(xi * cell, Math.round(b.y) * cell, bw, bh);
-      }
-
-      // 小粒子：更快更小，闪一下再淡出
-      var stops = C.fx || [];
-      for (var j = sparks.length - 1; j >= 0; j--) {
-        var s = sparks[j];
-        s.age += dt;
-        if (s.age >= s.life) { sparks.splice(j, 1); continue; }
-        s.y -= s.vy * dt;
-        s.x += s.vx * dt;
-        if (Math.random() < 0.06) continue;                  // 随机漏画一帧 = 闪烁
-        var kk = s.age / s.life;
-        ctx.fillStyle = rgba(stops[kk < 0.6 ? 0 : 1], ((1 - kk) * 0.95).toFixed(3));
-        ctx.fillRect(Math.round(s.x * cell), Math.round(s.y * cell), s.s, s.s);
+    const edge='#23203d';
+    for(let k=0;k<2;k++) {
+      const pole=k===0?200:307;
+      block(pole,26,2,66,edge);block(pole-5,31,13,2,edge);block(pole-3,36,9,1,edge);
+      for(let x=0;x<320;x++) {
+        const u=(x-200)/107;
+        const y=Math.round(31+k*5+(1-4*Math.pow(u-.5,2))*(13+k*4));
+        if(x>155) block(x,y,1,1,edge)
       }
     }
+    block(257,77,63,16,edge);block(254,77,66,2,'#181832');block(260,80,59,1,'#464162');
+    block(0,89,320,3,edge);
+    const cat=[
+      '  #       #     ','  ##     ##     ','  ###   ###     ','  #########     ',
+      ' ###########    ',' ###########    ','  #########     ','   #######      ',
+      '   #######      ','  #########     ','  #########     ',' ###########   #',
+      ' ###########  ##',' ############## ','  ###########   '];
+    cat.forEach((r,y)=>[...r].forEach((v,x)=>{if(v==='#')block(265+x,62+y,1,1,x<3?'#42304e':'#211c35')}));
+    block(268,70,7,1,'#f99b70');block(266,71,3,1,'#f99b70');block(263,72,4,1,'#f99b70');
+    const shade=ctx.createLinearGradient(0,0,255,0);
+    shade.addColorStop(0,'rgba(33,26,63,.91)');shade.addColorStop(.54,'rgba(41,32,71,.76)');shade.addColorStop(.88,'rgba(40,26,54,0)');
+    ctx.fillStyle=shade;ctx.fillRect(0,0,320,92);
+  }
 
-    function loop(now) {
-      if (!running) return;
-      raf(loop);
-      if (document.hidden) return;
-      if (!last) last = now;
-      // 30fps 足够，省电
-      if (now - last < 30) return;
-      var dt = Math.min((now - last) / 1000, 0.05);
-      last = now;
-      if (dirty) { buildRamp(); dirty = false; }
-      step(dt);
-    }
-
-    function start(canvas, opts) {
-      cv = canvas;
-      if (!cv || !cv.getContext) return;
-      layout();
-      buildRamp();
-      dirty = false;
-      window.addEventListener("resize", function () {
-        if (!running) return;
-        layout();
-        buildRamp();
-      });
-      // 动效关闭时画一帧静态的就好，不要一直跑
-      if (opts && opts.reduced) {
-        for (var i = 0; i < wantBlocks(); i++) spawnBlock(false);
-        for (var j = 0; j < 40; j++) spawnSpark();
-        step(0);
-        return;
-      }
-      running = true;
-      raf(loop);
-    }
-    function stop() { running = false; }
-
-    return { start: start, stop: stop };
-  })();
-
-  /* ============================================================
-     2. 光标粒子：跟着鼠标走的像素碎屑
-     鼠标移动时按距离撒点，粒子带一点惯性、轻微重力，用叠加混合发光；
-     按下时炸开一圈。指针离开窗口就自然淡完。
-     ============================================================ */
-
-  var cursor = (function () {
-    var cv = null, ctx = null, W = 0, H = 0;
-    var ps = [], running = false, last = 0;
-    var mx = -999, my = -999, tx = -999, ty = -999, px = -999, py = -999;
-    var seen = false;
-
-    function spawn(x, y, vx, vy, big) {
-      var col = C.cursor[(Math.random() * C.cursor.length) | 0];
-      ps.push({
-        x: x, y: y, vx: vx, vy: vy,
-        life: rand(0.5, 1.05), age: 0,
-        size: big ? rand(3, 6) : rand(2, 4),
-        col: col
-      });
-      if (ps.length > 260) ps.shift();
-    }
-
-    function loop(now) {
-      if (!running) return;
-      raf(loop);
-      if (document.hidden) return;
-      if (!last) last = now;
-      var dt = Math.min((now - last) / 1000, 0.05);
-      last = now;
-
-      // 光标位置用补间追，指针停下时还会滑一小段
-      if (seen) {
-        tx += (mx - tx) * 0.35;
-        ty += (my - ty) * 0.35;
-      }
-
-      ctx.clearRect(0, 0, W, H);
-      ctx.globalCompositeOperation = "lighter";
-
-      for (var i = ps.length - 1; i >= 0; i--) {
-        var p = ps[i];
-        p.age += dt;
-        if (p.age >= p.life) { ps.splice(i, 1); continue; }
-        p.vy += 22 * dt;
-        p.vx *= 0.985;
-        p.vy *= 0.985;
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        var k = 1 - p.age / p.life;
-        var s = Math.max(1, Math.round(p.size * (0.35 + k * 0.65)));
-        ctx.globalAlpha = clamp(k * 0.9, 0, 1);
-        ctx.fillStyle = rgba(p.col, 1);
-        // 方块像素，跟整站的像素风统一
-        ctx.fillRect(Math.round(p.x), Math.round(p.y), s, s);
-      }
-
-      // 光标本体：一个小小的像素十字
-      if (seen) {
-        ctx.globalAlpha = 0.55;
-        ctx.fillStyle = rgba(C.cursor[0], 1);
-        var cx = Math.round(tx), cy = Math.round(ty);
-        ctx.fillRect(cx - 7, cy, 5, 2);
-        ctx.fillRect(cx + 3, cy, 5, 2);
-        ctx.fillRect(cx, cy - 7, 2, 5);
-        ctx.fillRect(cx, cy + 3, 2, 5);
-      }
-
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = "source-over";
-    }
-
-    function start(canvas) {
-      cv = canvas;
-      if (!cv || !cv.getContext) return;
-      var d = fit(cv);
-      W = d.w; H = d.h; ctx = d.ctx;
-      running = true;
-      window.addEventListener("resize", function () {
-        if (!running) return;
-        var r = fit(cv);
-        W = r.w; H = r.h; ctx = r.ctx;
-      });
-      window.addEventListener("pointermove", function (e) {
-        var x = e.clientX, y = e.clientY;
-        if (!seen) { seen = true; tx = mx = x; ty = my = y; }
-        var dx = x - mx, dy = y - my;
-        mx = x; my = y;
-        if (px > -900) {
-          var dist = Math.abs(x - px) + Math.abs(y - py);
-          if (dist > 5) {
-            px = x; py = y;
-            var n = Math.min(3, 1 + (dist / 26 | 0));
-            for (var i = 0; i < n; i++) {
-              spawn(x + rand(-3, 3), y + rand(-3, 3), -dx * 2.2 + rand(-14, 14), -dy * 2.2 + rand(-16, 6), false);
-            }
-          }
-        } else { px = x; py = y; }
-      }, { passive: true });
-      window.addEventListener("pointerdown", function (e) {
-        for (var i = 0; i < 14; i++) {
-          var a = Math.random() * Math.PI * 2, sp = rand(60, 210);
-          spawn(e.clientX, e.clientY, Math.cos(a) * sp, Math.sin(a) * sp, true);
-        }
-      }, { passive: true });
-      window.addEventListener("pointerleave", function () { seen = false; });
-      window.addEventListener("blur", function () { seen = false; });
-      raf(loop);
-    }
-    function stop() { running = false; }
-
-    return { start: start, stop: stop };
-  })();
-
-  /* ============================================================
-     3. 芯片电流：四周走线向中心芯片汇聚
-     中间一颗方芯片（四边有脚位、内部是裸片网格），四条边上各引出若干条
-     折线走线（曼哈顿走线，带过孔），脉冲沿着走线往芯片里涌，到达脚位时
-     脚位和裸片闪一下 —— 就是图 3 那种"四周电流往中间涌"的 2D 效果。
-     ============================================================ */
-
+  // 视口外暂停芯片，减少动态效果时只绘制静态帧。
   var chip = (function () {
     var cv = null, ctx = null, W = 0, H = 0;
     var traces = [], flashes = [], running = false, last = 0, t0 = 0;
@@ -351,7 +124,7 @@ window.FX = (function () {
       W = d.w; H = d.h; ctx = d.ctx;
 
       var side = clamp(Math.min(W * 0.3, H * 0.46), 96, 210);
-      var cx = W * 0.62, cy = H * 0.5;
+      var cx = W * 0.5, cy = H * 0.5;
       box = { x: cx - side / 2, y: cy - side / 2, s: side, cx: cx, cy: cy };
 
       traces = [];
@@ -478,21 +251,23 @@ window.FX = (function () {
         }
       }
 
-      // 丝印
+      // 在网格上单独留出深色丝印区，窄屏也能读清型号。
+      ctx.fillStyle = "#121226";
+      ctx.fillRect(x + 4, box.cy - 19, s - 8, 38);
       ctx.fillStyle = "rgba(" + C.chipGlow + ",.9)";
-      ctx.font = "600 " + Math.max(10, Math.round(s * 0.075)) + "px ui-monospace, Consolas, monospace";
+      ctx.font = "600 " + Math.max(12, Math.round(s * 0.094)) + "px ui-monospace, Consolas, monospace";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      if (opts.label) ctx.fillText(opts.label, box.cx, box.cy - s * 0.06);
-      ctx.fillStyle = "rgba(" + C.chipLine + ",.9)";
-      ctx.font = Math.round(Math.max(8, s * 0.055)) + "px ui-monospace, Consolas, monospace";
-      if (opts.sub) ctx.fillText(opts.sub, box.cx, box.cy + s * 0.07);
+      if (opts.label) ctx.fillText(opts.label, box.cx, box.cy - 7, s - 12);
+      ctx.fillStyle = "#c4b9df";
+      ctx.font = Math.round(Math.max(11, s * 0.08)) + "px ui-monospace, Consolas, monospace";
+      if (opts.sub) ctx.fillText(opts.sub, box.cx, box.cy + 8, s - 12);
     }
 
+    var frameId = 0;
     function loop(now) {
       if (!running) return;
-      raf(loop);
-      if (document.hidden) return;
+      if (!opts.reduced) frameId = raf(loop);
       if (!last) last = now;
       var dt = Math.min((now - last) / 1000, 0.05);
       last = now;
@@ -549,10 +324,26 @@ window.FX = (function () {
       cv = canvas;
       if (!cv || !cv.getContext) return;
       opts = o || opts;
-      layout();
-      running = true;
-      window.addEventListener("resize", layout);
-      raf(loop);
+      var visible = false;
+      function update() {
+        caf(frameId);
+        running = visible && !document.hidden;
+        if (!running) return;
+        layout();
+        last = 0;
+        frameId = raf(loop);
+      }
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+          visible = entries[0].isIntersecting;
+          update();
+        }).observe(cv);
+      } else {
+        visible = true;
+        update();
+      }
+      window.addEventListener('resize', update);
+      document.addEventListener('visibilitychange', update);
     }
     function stop() { running = false; }
 
@@ -560,7 +351,7 @@ window.FX = (function () {
   })();
 
   /* ============================================================
-     4. 像素图：C++ 里用字符网格定义的吉祥物
+     像素图：C++ 里用字符网格定义的吉祥物
      字符 → 颜色（见 src/main.cpp 里的 kMascot）：
        # 黑线   . 透明（背景纸面，C++ 生成时已经漫水判定过）
        C 深青   c 浅青   w 白（图案内部的白，比如颅腔和牙齿）
@@ -810,8 +601,7 @@ window.FX = (function () {
 
   return {
     retheme: retheme,
-    fire: fire,
-    cursor: cursor,
+    sky: paintSky,
     chip: chip,
     sprite: sprite,
     welcome: welcome

@@ -8,6 +8,7 @@
 //   ssg [内容目录] [输出目录]
 // 缺省值为 content/ 和 dist/。
 
+#include <algorithm>
 #include <cctype>
 #include <cstdlib>
 #include <filesystem>
@@ -200,6 +201,8 @@ Context defaultConfig() {
     return Context{
         {"name",      "张三"},
         {"title",     "一句话职位"},
+        {"brand",     ""},
+        {"school",    ""},
         {"tagline",   "（在 content/config.txt 里写一句你的 tagline）"},
         {"location",  "城市"},
         {"email",     "you@example.com"},
@@ -253,7 +256,8 @@ struct Hit {
 // 技能：## 分组名（渲染成一个大框）/ - 名称 | 百分比（大框里的一个小框）
 // groups：顺便把分组名收集出来，门上的九宫格可以按名字直接跳到大框
 std::string buildSkills(const std::string& md, std::vector<Hit>& hits,
-                        std::vector<std::string>& groups) {
+                        std::vector<std::string>& groups, bool leisure = false) {
+    const std::string section = leisure ? "interests" : "skills";
     std::string out;
     bool open = false;
     std::string group;
@@ -272,7 +276,7 @@ std::string buildSkills(const std::string& md, std::vector<Hit>& hits,
         open = true;
         groups.push_back(group);
         // 分组本身也进搜索索引：搜"游戏"能直接跳到这一框
-        hits.push_back({group, "技能分组", "skills"});
+        hits.push_back({group, leisure ? "兴趣分组" : "技能分组", section});
     };
 
     auto closeGroup = [&]() {
@@ -318,6 +322,12 @@ std::string buildSkills(const std::string& md, std::vector<Hit>& hits,
 
         if (!open) openGroup("技能");
 
+        if (leisure) {
+            body += "<span data-k=\"" + esc(name) + "\">" + esc(name) + "</span>\n";
+            hits.push_back({name, "兴趣 · " + group, section});
+            ++count;
+            continue;
+        }
         body += "    <div class=\"skill\" data-k=\"" + esc(name) + "\">\n";
         body += "      <div class=\"skill-head\"><span class=\"skill-name\">" + esc(name) +
                 "</span><span class=\"skill-pct\">" + std::to_string(pct) + "%</span></div>\n";
@@ -394,7 +404,7 @@ std::string buildAbout(const std::string& md, std::vector<Hit>& hits,
         }
 
         // 对话行：形如 "莫璃： 内容"（冒号全角半角都认）
-        const size_t colon = line.find_first_of("：:");
+        const size_t colon = std::min(line.find("："), line.find(':'));
         const bool isDialogue =
             !startsWith(line, "#") && colon != std::string::npos &&
             colon > 0 && colon <= 12;
@@ -423,7 +433,7 @@ std::string buildAbout(const std::string& md, std::vector<Hit>& hits,
                 out += "    <span class=\"dlg-who\" title=\"" + esc(who) + "\">" +
                        esc(first) + "</span>\n";
             }
-            out += "    <p class=\"dlg-text\">" + inlineMd(first + "：" + raw) + "</p>\n";
+            out += "    <p class=\"dlg-text\">" + inlineMd(raw) + "</p>\n";
             out += "  </div>\n";
 
             hits.push_back({label, "关于 · 自述", "about"});
@@ -440,42 +450,62 @@ std::string buildAbout(const std::string& md, std::vector<Hit>& hits,
     return out;
 }
 
-// 项目：每个 ## 一节，正文走 Markdown
-std::string buildProjects(const std::string& md, std::vector<Hit>& hits) {
-    std::string out;
+// 一个 Markdown 条目同时生成可检索的项目行和可选的精选卡片。
+std::string buildProjects(const std::string& md, std::vector<Hit>& hits, Context& ctx) {
+    std::ostringstream rows, cards, filters;
+    std::vector<std::string> categories;
+    std::string name, body;
+    std::vector<std::string> fields(5);
+    size_t count = 0;
+    auto emit = [&]() {
+        if (name.empty()) return;
+        const std::string id = "project-" + std::to_string(++count);
+        const std::string category = fields[0].empty() ? "其他" : fields[0];
+        const auto& tech = fields[1];
+        const auto& description = fields[2];
+        const auto& art = fields[3];
+        const auto& status = fields[4];
+        if (std::find(categories.begin(), categories.end(), category) == categories.end())
+            categories.push_back(category);
 
-    std::vector<std::string> blocks;
-    std::string cur;
-    for (const std::string& line : splitLines(md)) {
-        if (startsWith(line, "## ") && !cur.empty()) {
-            blocks.push_back(cur);
-            cur.clear();
+        const std::string badge = status.empty() ? "" : "<span class=\"badge\">" + esc(status) + "</span>";
+        if (art == "layers" || art == "devices") {
+            cards << "<a class=\"feature " << art << "\" href=\"#" << id << "\">\n"
+                  << "  <span class=\"tech\">" << esc(tech) << badge << "</span>\n"
+                  << "  <h3>" << esc(name) << "</h3><p>" << esc(description) << "</p>\n"
+                  << "  <span class=\"more\">查看详情 <svg aria-hidden=\"true\"><use href=\"#arrow\"/></svg></span>\n"
+                  << "  <svg class=\"art\" viewBox=\"0 0 250 200\" aria-hidden=\"true\"><use href=\"#art-" << art << "\"/></svg>\n"
+                  << "</a>\n";
         }
-        if (startsWith(line, "# ") || startsWith(line, "#")) {
-            if (startsWith(line, "# ")) continue;
+        rows << "<article id=\"" << id << "\" class=\"project\" data-category=\"" << esc(category)
+             << "\" data-k=\"" << esc(name) << "\">\n"
+             << "  <h3><a href=\"#" << id << "\"><span class=\"project-name\">" << esc(name)
+             << badge << "</span><span class=\"desc\">" << esc(description)
+             << "</span><span class=\"tech\">" << esc(tech)
+             << "</span><svg aria-hidden=\"true\"><use href=\"#arrow\"/></svg></a></h3>\n"
+             << "  <div class=\"details\">" << mdToHtml(body) << "</div>\n</article>\n";
+        hits.push_back({name, "项目", "projects"});
+    };
+    for (const auto& line : splitLines(md)) {
+        if (startsWith(line, "## ")) {
+            emit();
+            name = trim(line.substr(3));
+            body.clear();
+            fields.assign(5, "");
+        } else if (startsWith(line, "@ ") && body.empty()) {
+            fields = splitBy(line.substr(2), '|');
+            fields.resize(5);
+        } else if (!name.empty() && !startsWith(line, "# ")) {
+            body += line + "\n";
         }
-        cur += line + "\n";
     }
-    if (!cur.empty()) blocks.push_back(cur);
-
-    for (const std::string& block : blocks) {
-        const std::string b = trim(block);
-        if (b.empty() || !startsWith(b, "## ")) continue;
-
-        const size_t nl = b.find('\n');
-        std::string title = trim(b.substr(3, nl == std::string::npos ? std::string::npos : nl - 3));
-        std::string body;
-        if (nl != std::string::npos) body = trim(b.substr(nl + 1));
-        if (title.empty()) continue;
-
-        out += "<article class=\"card\" data-k=\"" + esc(title) + "\">\n";
-        out += "  <h3>" + esc(title) + "</h3>\n";
-        if (!body.empty()) out += "  " + mdToHtml(body) + "\n";
-        out += "</article>\n";
-
-        hits.push_back({title, "项目", "projects"});
-    }
-    return out;
+    emit();
+    for (const auto& c : categories)
+        filters << "<button type=\"button\" aria-pressed=\"false\" data-filter=\"" << esc(c) << "\">" << esc(c) << "</button>\n";
+    ctx["filters"] = filters.str();
+    ctx["features"] = cards.str();
+    ctx["project_count"] = std::to_string(count);
+    return rows.str();
 }
 
 // 时间线：- 时间 | 标题 | 描述
@@ -509,34 +539,30 @@ std::string buildTimeline(const std::string& md, std::vector<Hit>& hits) {
     return out;
 }
 
-// ---------- 侧栏导航 ----------
-
+// 目录和搜索共用章节定义，空章节不进入目录。
 struct Section {
     std::string id;
-    std::string num;
     std::string title;
+    bool inNav;
 };
 
-std::vector<Section> sectionList() {
-    return {
-        {"about",    "01", "关于我"},
-        {"skills",   "02", "技能"},
-        {"projects", "03", "项目"},
-        {"timeline", "04", "经历"},
-        {"core",     "05", "核心面板"},
+std::vector<Section> sectionList(const Context& ctx) {
+    std::vector<Section> result;
+    const Section all[] = {
+        {"projects", "作品", true}, {"about", "关于我", true},
+        {"skills", "技能", true}, {"interests", "日常", true},
+        {"timeline", "经历", true}, {"core", "核心面板", false}
     };
+    for (const auto& sec : all)
+        if (sec.id == "core" || !ctx.at(sec.id).empty()) result.push_back(sec);
+    return result;
 }
 
-std::string buildNav(const std::vector<Section>& secs, const std::vector<Hit>& hits) {
+std::string buildNav(const std::vector<Section>& secs) {
     std::ostringstream s;
-    for (const Section& sec : secs) {
-        size_t n = 0;
-        for (const Hit& h : hits) if (h.section == sec.id) ++n;
-        s << "    <a class=\"side-link\" href=\"#" << sec.id << "\" data-target=\"" << sec.id << "\">\n";
-        s << "      <span class=\"n\">" << sec.num << "</span>\n";
-        s << "      <span class=\"t\">" << esc(sec.title) << "</span>\n";
-        if (n) s << "      <span class=\"c\">" << n << "</span>\n";
-        s << "    </a>\n";
+    for (const auto& sec : secs) {
+        if (sec.inNav)
+            s << "<a href=\"#" << sec.id << "\">" << esc(sec.title) << "</a>\n";
     }
     return s.str();
 }
@@ -832,7 +858,7 @@ Digest buildDigest(const fs::path& contentDir) {
     if (readTextFile(contentDir / "about.md", raw)) {
         for (const std::string& line : splitLines(raw)) {
             if (line.empty() || startsWith(line, "#") || line == "---") continue;
-            const size_t colon = line.find_first_of("：:");
+            const size_t colon = std::min(line.find("："), line.find(':'));
             std::string text = line;
             if (colon != std::string::npos && colon > 0 && colon <= 12) {
                 text = trim(line.substr(colon + utf8CharLenAt(line, colon)));
@@ -1059,10 +1085,9 @@ std::string buildStats(size_t skills, size_t projects, size_t timeline) {
     auto li = [&](size_t n, const std::string& unit) {
         s << "<li><b>" << n << "</b>" << unit << "</li>";
     };
-    li(skills, "项技能");
-    li(projects, "个项目");
-    li(timeline, "段经历");
-    s << "<li><b>C++</b>写的生成器</li>";
+    if (projects) li(projects, "个项目");
+    if (skills) li(skills, "项技能");
+    if (timeline) li(timeline, "段经历");
     return s.str();
 }
 
@@ -1168,6 +1193,8 @@ int main(int argc, char** argv) {
     std::vector<std::string> skillGroups;
     const std::string aboutMd = load("about.md");
     const std::string skillsMd = load("skills.md");
+    std::string interestsMd;
+    readTextFile(contentDir / "interests.md", interestsMd);
     const std::string projectsMd = load("projects.md");
     const std::string timelineMd = load("timeline.md");
 
@@ -1180,7 +1207,8 @@ int main(int argc, char** argv) {
 
     ctx["about"] = buildAbout(aboutMd, hits, avatarRef);
     ctx["skills"] = buildSkills(skillsMd, hits, skillGroups);
-    ctx["projects"] = buildProjects(projectsMd, hits);
+    ctx["interests"] = buildSkills(interestsMd, hits, skillGroups, true);
+    ctx["projects"] = buildProjects(projectsMd, hits, ctx);
     ctx["timeline"] = buildTimeline(timelineMd, hits);
     if (!ctx.count("year")) ctx["year"] = compileYear();
 
@@ -1197,15 +1225,15 @@ int main(int argc, char** argv) {
     // 统计一下条数，给首屏数字和导航用
     size_t nSkills = 0, nProjects = 0, nTimeline = 0;
     for (const Hit& h : hits) {
-        if (h.section == "skills") ++nSkills;
+        if (h.section == "skills" && h.kind != "技能分组") ++nSkills;
         else if (h.section == "projects") ++nProjects;
         else if (h.section == "timeline") ++nTimeline;
     }
     ctx["stats"] = buildStats(nSkills, nProjects, nTimeline);
     ctx["core_specs"] = buildCoreSpecs(ctx, hits);
 
-    const std::vector<Section> secs = sectionList();
-    ctx["nav"] = buildNav(secs, hits);
+    const std::vector<Section> secs = sectionList(ctx);
+    ctx["nav"] = buildNav(secs);
     ctx["index"] = buildIndex(secs, hits);
 
     // 3. 壁纸
@@ -1224,7 +1252,7 @@ int main(int argc, char** argv) {
     if (!domainRaw.empty() && domain.empty()) {
         std::cerr << "[ssg] 警告: domain 填的不是域名（" << domainRaw << "），已忽略。\n";
     }
-    ctx["og_image"] = domain.empty() ? avatarRef : "https://" + domain + "/" + avatarRef;
+    ctx["og_image"] = domain.empty() ? ctx["avatar"] : "https://" + domain + "/" + ctx["avatar"];
 
     // 4. 进场门 + WELCOME 层
     const Digest digest = buildDigest(contentDir);
@@ -1244,6 +1272,12 @@ int main(int argc, char** argv) {
     ctx["motion_always"] = motionAlways ? "true" : "false";
 
     // 5. 渲染并把"素材"写成文件（全部来自 src/*.cpp 里的字符串）
+    const std::string avatarSvg = buildAvatarSvg(ctx);
+    if (ctx["brand"].empty()) ctx["brand"] = ctx["name"];
+    if (ctx["school"].empty()) ctx["school"] = ctx["title"];
+    for (const char* field : {"brand", "school", "name", "title", "tagline", "location",
+                              "email", "github", "chip_label", "chip_sub", "footer", "year"})
+        ctx[field] = esc(ctx[field]);
     const std::string page = render(webPageHtml(), ctx);
     writeTextFile(outDir / "index.html", page);
     const std::string style = render(webStyleCss(), ctx);
@@ -1253,7 +1287,6 @@ int main(int argc, char** argv) {
     const std::string fx = webFxJs();
     writeTextFile(outDir / "fx.js", fx);
 
-    const std::string avatarSvg = buildAvatarSvg(ctx);
     writeTextFile(outDir / "avatar.svg", avatarSvg);
     writeTextFile(outDir / "favicon.svg", avatarSvg);
 
@@ -1262,8 +1295,9 @@ int main(int argc, char** argv) {
 
     std::cout << "[ssg] 动效: " << (motionAlways ? "always（页面自己决定）" : "auto（跟随系统设置）")
               << "；WELCOME 动画: "
-              << (welcomeAlways ? "always（强制播放）" : "auto（跟随系统设置）") << "\n";
-    // 索引 = 内容条目 + 5 个区块名，数一下好对账（下面 hits 里已经含核心面板的规格）
+              << (ctx["welcome_layer"].empty() ? "off" :
+                  (welcomeAlways ? "always（强制播放）" : "auto（跟随系统设置）")) << "\n";
+    // 索引 = 内容条目 + 区块名，数一下好对账（下面 hits 里已经含核心面板的规格）
     std::cout << "[ssg] 查找索引: " << (hits.size() + secs.size()) << " 条（内容 "
               << hits.size() << " + 区块 " << secs.size() << "）\n";
     std::cout << "[ssg] 完成 -> " << outDir.string() << "\n";
