@@ -207,32 +207,58 @@ std::string webScriptJs() {
   const find = $('#find');
   const detail = $('#detail');
   const desk = $('#desktop');
-
-  function menu(open) {
-    header.classList.toggle('expanded', open);
-    $('#menu').setAttribute('aria-expanded', open);
-    $('#menu').setAttribute('aria-label', open ? '收起目录' : '打开目录');
-    if (open) $('#nav a')?.focus({preventScroll:true});
-  }
+  const drawer = $('#drawer');
+  const mobile = matchMedia('(max-width: 960px)');
+  const topOffset = () => mobile.matches ? header.offsetHeight : 0;
 
   function initNav() {
     const nav = all('#nav a');
+    const rail = $('#rail');
+    const menu = $('#menu');
     const progress = $('#progress');
     const backTop = $('#back-top');
+    for (const a of nav) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      const use = document.createElementNS(svg.namespaceURI, 'use');
+      use.setAttribute('href', '#icon-' + a.hash.slice(1));
+      svg.setAttribute('aria-hidden', 'true');
+      svg.append(use);
+      a.prepend(svg);
+    }
+    // 两种布局共用同一组导航节点。原生 dialog 管理遮罩、焦点和 Escape。
+    function placeRail() {
+      drawer.close();
+      if (mobile.matches) drawer.append(rail);
+      else $('#theme-btn').before(rail);
+    }
+    mobile.addEventListener('change', placeRail);
+    placeRail();
+    menu.onclick = () => {
+      menu.setAttribute('aria-expanded', 'true');
+      drawer.showModal();
+      const link = $('#nav [aria-current]') || nav[0];
+      link.focus({preventScroll:true});
+      link.scrollIntoView({block:'nearest',behavior:'instant'});
+    };
+    drawer.addEventListener('close', () => menu.setAttribute('aria-expanded', 'false'));
+    drawer.addEventListener('click', e => {
+      if (e.target.closest('a, [data-desk]')) drawer.close();
+    }, true);
     let last, scheduled = false;
     function update() {
       scheduled = false;
-      const top = header.offsetHeight + 55;
-      let current;
+      const total = root.scrollHeight - innerHeight;
+      const top = topOffset() + 55;
+      let current = nav[0];
       for (const a of nav) {
         if (byId(a.hash.slice(1)).getBoundingClientRect().top < top) current = a;
       }
+      if (total > 0 && scrollY >= total - 2) current = nav[nav.length - 1];
       if (current !== last) {
         last?.removeAttribute('aria-current');
         current?.setAttribute('aria-current', 'location');
         last = current;
       }
-      const total = root.scrollHeight - innerHeight;
       progress.style.transform = 'scaleX(' + clamp(scrollY / Math.max(1, total), 0, 1) + ')';
       header.classList.toggle('solid', scrollY > 28);
       backTop.hidden = scrollY < 540;
@@ -242,22 +268,9 @@ std::string webScriptJs() {
       scheduled = true;
     }
     addEventListener('scroll', queue, { passive: true });
-    addEventListener('resize', () => { menu(false); queue(); });
+    addEventListener('resize', queue);
     if ('ResizeObserver' in window) new ResizeObserver(queue).observe(document.body);
     update();
-    $('#menu').onclick = () => menu(!header.classList.contains('expanded'));
-    header.addEventListener('focusout', e => {
-      if (e.relatedTarget && !header.contains(e.relatedTarget)) menu(false);
-    });
-    document.addEventListener('click', e => {
-      if (!e.target.closest('#menu') && header.classList.contains('expanded')) menu(false);
-    });
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && header.classList.contains('expanded')) {
-        menu(false);
-        $('#menu').focus();
-      }
-    });
 
     $('#theme-btn').onclick = () => {
       root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
@@ -333,7 +346,7 @@ std::string webScriptJs() {
     switchView(toggle.hidden || location.hash === '#catalog');
     toggle.onclick = () => {
       switchView(catalog.hidden);
-      if ($('#projects').getBoundingClientRect().top < header.offsetHeight) $('#projects').scrollIntoView();
+      if ($('#projects').getBoundingClientRect().top < topOffset()) $('#projects').scrollIntoView();
     };
     document.addEventListener('click', e => {
       const link = e.target.closest('a[href^="#project-"]');
@@ -413,7 +426,7 @@ std::string webScriptJs() {
       mark(0);
     }
     function open() {
-      menu(false);
+      drawer.close();
       box.value = '';
       search();
       find.showModal();
@@ -496,6 +509,22 @@ std::string webScriptJs() {
       }
       desk.showModal();
     });
+    const launch = $('#launch-battle');
+    launch.onclick = () => {
+      if (window.playHarbour) { window.playHarbour(); return; }
+      const script = document.createElement('script');
+      const caption = $('span', launch);
+      launch.disabled = true;
+      caption.textContent = '正在载入…';
+      script.src = 'battle.js';
+      script.onload = script.onerror = () => {
+        launch.disabled = false;
+        caption.textContent = window.playHarbour ? '港湾夜战' : '载入失败，重试';
+        if (desk.open && window.playHarbour) window.playHarbour();
+        script.remove();
+      };
+      document.head.append(script);
+    };
   }
 
   function boot(target) {
@@ -510,7 +539,10 @@ std::string webScriptJs() {
       d.addEventListener('click', e => {
         if (e.target !== d) return;
         const r = d.getBoundingClientRect();
-        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+        if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
+        // 点遮罩与按 Escape 一致，战斗进行中先暂停，避免误触丢掉本局。
+        if (d.requestClose) d.requestClose();
+        else if (d.dispatchEvent(new Event('cancel', {cancelable:true}))) d.close();
       });
     });
     initNav();

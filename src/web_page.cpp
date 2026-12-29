@@ -40,6 +40,13 @@ std::string webPageHtml() {
   <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
   <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14.3A9.5 9.5 0 0 1 9.7 3 9.5 9.5 0 1 0 21 14.3Z"/></symbol>
   <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  <symbol id="icon-top" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="icon-projects" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="icon-about" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 21a7.5 6 0 0 1 15 0"/></symbol>
+  <symbol id="icon-skills" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="icon-interests" viewBox="0 0 24 24"><path d="M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zm14 0h1.5a3.5 3.5 0 0 1 0 7h-1.8M6 3v2m4-2v2m4-2v2"/></symbol>
+  <symbol id="icon-timeline" viewBox="0 0 24 24"><path d="M3 5v5h5M3.5 10a9 9 0 1 1 1 7M12 7v5l3 2"/></symbol>
+  <symbol id="icon-core" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 9h6v6H9zm0-7v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
   <symbol id="cat" viewBox="0 0 30 24">
     <g stroke="none" shape-rendering="crispEdges">
       <path fill="#2c2430" d="M2 2h2V0h2v2h2v2h2v2h10V4h2V2h2V0h2v2h2v8h2v10h-2v2h-4v2H6v-2H2v-2H0V10h2z"/>
@@ -120,12 +127,17 @@ std::string webPageHtml() {
   <header id="header">
     <div class="wrap bar">
       <a class="brand" href="#top"><img src="{{avatar}}" alt="" width="40" height="40">{{brand}}</a>
-      <nav id="nav" aria-label="站点导航">{{nav}}</nav>
-      <div class="tools js">
-        <button id="search-open" aria-label="站内搜索" title="站内搜索 (/)"><svg><use href="#magnify"/></svg></button>
-        <button id="theme-btn" aria-label="切换深浅色"><svg class="dark-only"><use href="#sun"/></svg><svg class="light-only"><use href="#moon"/></svg></button>
-        <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="打开目录"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <button id="search-open" class="js" aria-label="站内搜索" title="站内搜索 (/)"><svg aria-hidden="true"><use href="#magnify"/></svg><span>站内搜索</span><kbd>/</kbd></button>
+      <div id="rail">
+        <nav id="nav" aria-label="站点导航">
+          <a href="#top">首页</a>
+          {{nav}}
+          <a href="#core">核心面板</a>
+        </nav>
+        <button class="js" data-desk aria-haspopup="dialog"><svg aria-hidden="true"><use href="#cat"/></svg>像素工作台</button>
       </div>
+      <button id="theme-btn" class="js" aria-label="切换深浅色"><svg class="dark-only" aria-hidden="true"><use href="#sun"/></svg><svg class="light-only" aria-hidden="true"><use href="#moon"/></svg><span class="dark-only">浅色模式</span><span class="light-only">深色模式</span></button>
+      <button id="menu" class="js" aria-expanded="false" aria-controls="drawer" aria-haspopup="dialog" aria-label="打开目录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
     </div>
     <div id="progress"></div>
   </header>
@@ -200,6 +212,12 @@ std::string webPageHtml() {
   </footer>
   <a class="js" href="#top" id="back-top" aria-label="回到顶部" hidden><svg><use href="#arrow"/></svg></a>
 </div>
+<dialog id="drawer" aria-label="站点目录">
+  <div class="dialog-top">
+    <a class="brand" href="#top"><img src="{{avatar}}" alt="" width="36" height="36">{{brand}}</a>
+    <button data-close aria-label="关闭目录"><svg aria-hidden="true"><use href="#close"/></svg></button>
+  </div>
+</dialog>
 <dialog id="find" aria-labelledby="find-title">
   <div class="dialog-top"><h2 id="find-title">站内搜索</h2><button data-close aria-label="关闭搜索"><svg><use href="#close"/></svg></button></div>
   <label><svg aria-hidden="true"><use href="#magnify"/></svg><input id="query" type="search" placeholder="搜作品、技术、兴趣或经历" aria-label="关键词" aria-controls="results" autocomplete="off" autofocus></label>
@@ -215,12 +233,58 @@ std::string webPageHtml() {
   <div class="dialog-top"><h2 id="os-title"><svg><use href="#cat"/></svg>Moli OS</h2><time class="clock"></time><button data-close aria-label="关闭像素工作台"><svg><use href="#close"/></svg></button></div>
   <div class="sky">
     <canvas width="320" height="92" aria-hidden="true"></canvas>
-    <p>{{name}}的工作台<span>_</span></p>
+    <div class="desk-intro">
+      <p>{{name}}的工作台<span>_</span></p>
+      <button id="launch-battle" aria-haspopup="dialog">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h8c4 0 5 5 6 11 0 3-2 4-4 2l-3-3H9l-3 3c-2 2-4 1-4-2C3 11 4 6 8 6Z"/><path d="M6 11h4m-2-2v4m7-1h.1M18 10h.1"/></svg>
+        <span>港湾夜战</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </div>
   </div>
   <nav class="folders" aria-label="像素工作台目录">{{nav}}<a href="#core">核心面板</a></nav>
   <div class="window">
     <div class="window-head"></div>
     <div class="files"></div>
+  </div>
+</dialog>
+<dialog id="battle" aria-labelledby="game-title">
+  <div class="game-bar">
+    <h2 id="game-title"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none"><path d="M1 8h3V5h2V2h4v3h2v3h3v3h-5v3H6v-3H1Z" fill="currentColor" stroke="none"/></svg>港湾夜战</h2>
+    <span id="turn"></span>
+    <button id="sound" aria-label="音效" aria-pressed="true" title="音效"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="slash" d="M2 2l20 20"/></svg></button>
+    <button id="pause" aria-label="暂停" title="暂停 (P)"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg></button>
+    <button data-close aria-label="退出港湾夜战" title="退出"><svg><use href="#close"/></svg></button>
+  </div>
+  <div class="game-layout">
+    <div class="boss-block">
+      <canvas id="guardian" width="360" height="123" aria-label="暮色港口的机械灯塔猫"></canvas>
+      <div class="boss-stats">
+        <b>潮汐守卫</b>
+        <div class="gauge" aria-hidden="true"><i id="boss-fill"></i></div>
+        <span id="boss-life"></span>
+        <span class="tones">调频 <b id="tuned" aria-live="polite"></b></span>
+      </div>
+    </div>
+    <div class="game-console">
+      <div class="sea">
+        <canvas id="arena" width="340" height="116" aria-label="战斗海域，方向键或拖动控制小船"></canvas>
+        <div class="transmission" aria-live="polite">
+          <b id="radio-title"></b>
+          <p id="radio-text"></p>
+          <small id="radio-sub"></small>
+        </div>
+        <div id="wave-time"></div>
+      </div>
+      <div class="crew">
+        <b>小船</b>
+        <div class="gauge"><i id="player-fill"></i></div>
+        <span id="player-life"></span>
+        <span id="wave-label"></span>
+      </div>
+      <div class="orders"></div>
+      <p id="tips"></p>
+    </div>
   </div>
 </dialog>
 <script type="application/json" id="site-index">{{index}}</script>

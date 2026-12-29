@@ -1280,12 +1280,14 @@ int main(int argc, char** argv) {
         ctx[field] = esc(ctx[field]);
     const std::string page = render(webPageHtml(), ctx);
     writeTextFile(outDir / "index.html", page);
-    const std::string style = render(webStyleCss(), ctx);
+    const std::string style = render(webStyleCss(), ctx) + ssg::battleCss();
     writeTextFile(outDir / "style.css", style);
     const std::string script = webScriptJs();
     writeTextFile(outDir / "site.js", script);
     const std::string fx = webFxJs();
     writeTextFile(outDir / "fx.js", fx);
+    const std::string battle = ssg::battleJs();
+    writeTextFile(outDir / "battle.js", battle);
 
     writeTextFile(outDir / "avatar.svg", avatarSvg);
     writeTextFile(outDir / "favicon.svg", avatarSvg);
@@ -1305,6 +1307,6 @@ int main(int argc, char** argv) {
     // 替换后长度会变，拿模板长度报数会和磁盘上的文件对不上，反而误导排查
     std::cout << "[ssg] index.html " << page.size() << " 字节 / style.css " << style.size()
               << " 字节 / site.js " << script.size() << " 字节 / fx.js " << fx.size()
-              << " 字节\n";
+              << " 字节 / battle.js " << battle.size() << " 字节\n";
     return 0;
 }

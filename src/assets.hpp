@@ -1,5 +1,5 @@
 // 页面资源定义在 src/web_*.cpp 的原始字符串中。
-// 生成器替换 HTML 和 CSS 中的占位符，再将四份资源写入指定输出目录。
+// 生成器替换 HTML 和 CSS 中的占位符，再将资源写入指定输出目录。
 
 #ifndef SSG_ASSETS_HPP
 #define SSG_ASSETS_HPP
@@ -19,6 +19,10 @@ std::string webScriptJs();
 
 // web_fx.cpp → fx.js，像素夜景、芯片和可选进场动效。
 std::string webFxJs();
+
+// 像素工作台内的小游戏。战斗脚本只在点开游戏时下载。
+std::string battleJs();
+std::string battleCss();
 
 }  // namespace ssg
 
