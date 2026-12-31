@@ -19,6 +19,7 @@ add_executable(ssg
   src/web_script.cpp
   src/web_fx.cpp
   src/web_battle.cpp
+  src/web_new_year.cpp
 )
 
 target_include_directories(ssg PRIVATE src)

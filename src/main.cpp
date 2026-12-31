@@ -1305,6 +1305,8 @@ int main(int argc, char** argv) {
     writeTextFile(outDir / "fx.js", fx);
     const std::string battle = ssg::battleJs();
     writeTextFile(outDir / "battle.js", battle);
+    const std::string newYear = ssg::newYearJs();
+    writeTextFile(outDir / "new-year-2027.js", newYear);
 
     writeTextFile(outDir / "avatar.svg", avatarSvg);
     writeTextFile(outDir / "favicon.svg", avatarSvg);
@@ -1324,6 +1326,7 @@ int main(int argc, char** argv) {
     // 替换后长度会变，拿模板长度报数会和磁盘上的文件对不上，反而误导排查
     std::cout << "[ssg] index.html " << page.size() << " 字节 / style.css " << style.size()
               << " 字节 / site.js " << script.size() << " 字节 / fx.js " << fx.size()
-              << " 字节 / battle.js " << battle.size() << " 字节\n";
+              << " 字节 / battle.js " << battle.size()
+              << " 字节 / new-year-2027.js " << newYear.size() << " 字节\n";
     return 0;
 }

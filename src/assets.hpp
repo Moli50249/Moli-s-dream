@@ -24,6 +24,9 @@ std::string webFxJs();
 std::string battleJs();
 std::string battleCss();
 
+// 仅在 2027 年元旦下载的礼盒和烟花。
+std::string newYearJs();
+
 }  // namespace ssg
 
 #endif  // SSG_ASSETS_HPP

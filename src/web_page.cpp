@@ -27,6 +27,20 @@ std::string webPageHtml() {
   if ({{gate_enabled}}) root.classList.add('gate-on');
   if (!{{motion_always}}) root.classList.add('motion-auto');
   if ({{welcome_always}}) root.classList.add('welcome-always');
+
+  // 按北京时间判断，活动外不请求任何节日资源。分享链接直达原内容。
+  const now = Date.now(), end = Date.parse('2027-01-02T00:00:00+08:00');
+  if (now < Date.parse('2027-01-01T00:00:00+08:00') || now >= end) return;
+  const event = document.createElement('script');
+  event.src = 'new-year-2027.js';
+  event.dataset.end = String(end);
+  if ((!location.hash || location.hash === '#top') && !root.classList.contains('gate-on')) {
+    root.classList.add('ny-wait');
+    // 弱网和脚本加载失败时优先进入主页。
+    event.onerror = () => root.classList.remove('ny-wait');
+    setTimeout(event.onerror, Math.min(2500, end - now));
+  }
+  document.head.append(event);
 })();
 </script>
 <link rel="stylesheet" href="style.css">

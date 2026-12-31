@@ -21,6 +21,20 @@
   if (false) root.classList.add('gate-on');
   if (!false) root.classList.add('motion-auto');
   if (false) root.classList.add('welcome-always');
+
+  // 按北京时间判断，活动外不请求任何节日资源。分享链接直达原内容。
+  const now = Date.now(), end = Date.parse('2027-01-02T00:00:00+08:00');
+  if (now < Date.parse('2027-01-01T00:00:00+08:00') || now >= end) return;
+  const event = document.createElement('script');
+  event.src = 'new-year-2027.js';
+  event.dataset.end = String(end);
+  if ((!location.hash || location.hash === '#top') && !root.classList.contains('gate-on')) {
+    root.classList.add('ny-wait');
+    // 弱网和脚本加载失败时优先进入主页。
+    event.onerror = () => root.classList.remove('ny-wait');
+    setTimeout(event.onerror, Math.min(2500, end - now));
+  }
+  document.head.append(event);
 })();
 </script>
 <link rel="stylesheet" href="style.css">
@@ -419,7 +433,7 @@
   </main>
   <footer class="wrap">
     <div><a href="mailto:1914304626@qq.com">1914304626@qq.com</a> <button id="copy" class="js" aria-live="polite">复制邮箱</button></div>
-    <p>© 2026 莫璃 · 用 C++ 静态站点生成器构建 · GitHub Pages 托管</p>
+    <p>© 2027 莫璃 · 用 C++ 静态站点生成器构建 · GitHub Pages 托管</p>
   </footer>
   <a class="js" href="#top" id="back-top" aria-label="回到顶部" hidden><svg><use href="#arrow"/></svg></a>
 </div>

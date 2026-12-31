@@ -16,6 +16,8 @@
 }
 * {box-sizing:border-box}
 html {scroll-padding-top:calc(var(--bar) + 14px);scroll-behavior:smooth}
+html.ny-wait {background:#101531}
+html.ny-wait body {visibility:hidden}
 body {margin:0;background:var(--bg);color:var(--text);font:1rem/1.75 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
 h1,h2,h3,h4,p,ul,ol {margin:0}
 h1,h2,h3,h4 {line-height:1.25;text-wrap:balance}
