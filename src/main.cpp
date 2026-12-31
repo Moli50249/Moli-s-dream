@@ -15,7 +15,9 @@
 #include <fstream>
 #include <initializer_list>
 #include <iostream>
+#include <set>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -455,11 +457,21 @@ std::string buildProjects(const std::string& md, std::vector<Hit>& hits, Context
     std::ostringstream rows, cards, filters;
     std::vector<std::string> categories;
     std::string name, body;
-    std::vector<std::string> fields(5);
-    size_t count = 0;
+    constexpr size_t fieldCount = 6;
+    std::vector<std::string> fields(fieldCount);
+    std::set<std::string> links;
+    size_t numbered = 0;
     auto emit = [&]() {
         if (name.empty()) return;
-        const std::string id = "project-" + std::to_string(++count);
+        // 指定链接名的新作品不占用旧项目的数字编号。
+        const auto& slug = fields[5];
+        if (!slug.empty() && (slug.front() < 'a' || slug.front() > 'z' ||
+                slug.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789-") != std::string::npos))
+            throw std::invalid_argument("项目链接名格式错误: " + slug);
+        const std::string id = "project-" + (slug.empty() ? std::to_string(++numbered) : slug);
+        if (id == "project-name" || id == "project-title" || id == "project-q" ||
+                !links.insert(id).second)
+            throw std::invalid_argument("项目链接名重复或与页面元素冲突: " + slug);
         const std::string category = fields[0].empty() ? "其他" : fields[0];
         const auto& tech = fields[1];
         const auto& description = fields[2];
@@ -469,7 +481,7 @@ std::string buildProjects(const std::string& md, std::vector<Hit>& hits, Context
             categories.push_back(category);
 
         const std::string badge = status.empty() ? "" : "<span class=\"badge\">" + esc(status) + "</span>";
-        if (art == "layers" || art == "devices") {
+        if (art == "layers" || art == "devices" || art == "voice") {
             cards << "<a class=\"feature " << art << "\" href=\"#" << id << "\">\n"
                   << "  <span class=\"tech\">" << esc(tech) << badge << "</span>\n"
                   << "  <h3>" << esc(name) << "</h3><p>" << esc(description) << "</p>\n"
@@ -491,10 +503,10 @@ std::string buildProjects(const std::string& md, std::vector<Hit>& hits, Context
             emit();
             name = trim(line.substr(3));
             body.clear();
-            fields.assign(5, "");
+            fields.assign(fieldCount, "");
         } else if (startsWith(line, "@ ") && body.empty()) {
             fields = splitBy(line.substr(2), '|');
-            fields.resize(5);
+            fields.resize(fieldCount);
         } else if (!name.empty() && !startsWith(line, "# ")) {
             body += line + "\n";
         }
@@ -504,7 +516,7 @@ std::string buildProjects(const std::string& md, std::vector<Hit>& hits, Context
         filters << "<button type=\"button\" aria-pressed=\"false\" data-filter=\"" << esc(c) << "\">" << esc(c) << "</button>\n";
     ctx["filters"] = filters.str();
     ctx["features"] = cards.str();
-    ctx["project_count"] = std::to_string(count);
+    ctx["project_count"] = std::to_string(links.size());
     return rows.str();
 }
 
@@ -1208,7 +1220,12 @@ int main(int argc, char** argv) {
     ctx["about"] = buildAbout(aboutMd, hits, avatarRef);
     ctx["skills"] = buildSkills(skillsMd, hits, skillGroups);
     ctx["interests"] = buildSkills(interestsMd, hits, skillGroups, true);
-    ctx["projects"] = buildProjects(projectsMd, hits, ctx);
+    try {
+        ctx["projects"] = buildProjects(projectsMd, hits, ctx);
+    } catch (const std::invalid_argument& e) {
+        std::cerr << "[ssg] projects.md: " << e.what() << "\n";
+        return 1;
+    }
     ctx["timeline"] = buildTimeline(timelineMd, hits);
     if (!ctx.count("year")) ctx["year"] = compileYear();
 

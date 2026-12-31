@@ -71,14 +71,17 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 ### 添加作品
 
 ```md
-## Toolin
-@ 工具 | Kotlin · Rust | 在手机上接着用电脑端 Codex | devices | 开发中
-在手机上查看电脑端的 Codex 会话、消息和工作区文件。
+## Freefall-Windows
+@ 工具 | Python · Tauri | 用语音操作 Windows 应用 | voice | 已发布 | freefall
+基于开源项目 Freefall 的 Windows 增强版，支持语音和文字指令。
 
-- [源码](https://github.com/Moli50249/Unfinished_Toolin)
+- [下载 Windows 版](https://github.com/Moli50249/Freefall-Windows/releases/latest)
+- [源码](https://github.com/Moli50249/Freefall-Windows)
 ```
 
-可选的 `@ ` 行紧跟在标题下一行，依次填写**分类、技术栈、简介、精选插图、状态**。分类自动生成筛选按钮，缺省分类为「其他」。精选插图填 `layers` 或 `devices` 时，项目同时出现在精选区和作品索引里。仅在索引展示时可以省略后两项，若还需显示状态，则将第四项留空。没有精选项目时直接显示索引。
+可选的 `@ ` 行紧跟在标题下一行，依次填写**分类、技术栈、简介、精选插图、状态、固定链接名**。分类自动生成筛选按钮，缺省分类为「其他」。精选插图填 `voice`、`layers` 或 `devices` 时，项目同时出现在精选区和作品索引里。留空的中间字段仍要保留分隔符。没有精选项目时直接显示索引。
+
+建议为新增项目填写唯一的固定链接名，以小写字母开头，只用小写字母、数字和连字符，避开页面保留的 `name`、`title`、`q`。上例的分享链接是 `#project-freefall`，调整展示顺序后仍可使用。未填链接名的项目按相对顺序自动编号为 `#project-1`、`#project-2` 等，保留旧项目的相对顺序即可兼容原链接。
 
 正文支持段落、列表、分隔线、粗体、斜体、行内代码和链接。详情页的源码与预览链接用 Markdown 列表填写。
 

@@ -89,6 +89,32 @@ std::string webPageHtml() {
       <path d="M188 15q1 15 14 16-13 1-14 16-1-15-14-16 13-1 14-16M35 37q0 8 8 9-8 0-8 8-1-8-9-8 8-1 9-9" fill="#efa75e"/>
     </g>
   </symbol>
+  <symbol id="art-voice" viewBox="0 0 250 200">
+    <g stroke-linejoin="round" stroke-linecap="round">
+      <path d="m13 124 115 62 109-59M26 162l187-84M55 104l142 68" fill="none" stroke="currentColor" opacity=".42" stroke-dasharray="3 5"/>
+      <path d="m35 157 132-57 60 25-135 59Z" fill="#ac5c28" opacity=".14"/>
+      <g transform="matrix(1 -.32 0 1 46 66)">
+        <g stroke="#96522c" stroke-width="1.8">
+          <rect x="7" y="5" width="149" height="101" rx="11" fill="url(#copper)"/>
+          <rect width="149" height="101" rx="11" fill="url(#sheet)"/>
+          <path d="M0 22h149" fill="none"/>
+        </g>
+        <path d="M11 11h1m9 0h1m9 0h1" stroke="#b56133" stroke-width="5"/>
+        <path d="M110 11h27" stroke="#db9157" stroke-width="3"/>
+        <rect x="10" y="31" width="129" height="60" rx="6" stroke="#e6a365" fill="#fffae9"/>
+        <path d="M23 45h28m8 0h29m-65 10h54m-54 10h35" fill="none" stroke="#f2be85" stroke-width="5"/>
+        <rect x="99" y="43" width="29" height="13" rx="4" fill="#ffb765" stroke="#ba6731"/>
+        <rect x="-16" y="64" width="119" height="50" rx="13" fill="#c2733c" stroke="#793e2a" stroke-width="2"/>
+        <rect x="-20" y="60" width="119" height="50" rx="13" fill="#562e31" stroke="#884629" stroke-width="2"/>
+        <rect x="-17" y="63" width="113" height="44" rx="10" fill="none" stroke="#b16b47"/>
+        <path d="M-5 83v4m8-9v14m8-20v26m8-18v10m8-15v20m8-26v32m8-23v14m8-19v24m8-17v10m8-15v20m8-14v8m8-6v4" stroke="url(#sheet)" stroke-width="4.5"/>
+      </g>
+      <path d="m158 87 59 29-22 7 21 29-16 12-21-31-12 19Z" fill="url(#copper)" stroke="#874324" stroke-width="2.5"/>
+      <path d="m155 81 59 29-24 9 21 29-13 9-21-30-13 18Z" fill="url(#sheet)" stroke="#874324" stroke-width="2.5"/>
+      <path d="m161 89 37 19m-31 29-6-43" fill="none" stroke="#fffcea" stroke-width="3"/>
+      <path d="M45 15q1 16 16 17-15 1-16 17-1-16-16-17 15-1 16-17m176 33q0 10 10 10-10 1-10 11-1-10-11-11 10 0 11-10" fill="#eda055"/>
+    </g>
+  </symbol>
   <symbol id="art-devices" viewBox="0 0 250 200">
     <g stroke-linejoin="round" stroke-linecap="round">
       <path d="m8 124 118 64 118-66M9 96l158 85M228 87 73 170" fill="none" stroke="currentColor" opacity=".4" stroke-dasharray="3 5"/>

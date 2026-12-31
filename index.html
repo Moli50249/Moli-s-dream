@@ -83,6 +83,32 @@
       <path d="M188 15q1 15 14 16-13 1-14 16-1-15-14-16 13-1 14-16M35 37q0 8 8 9-8 0-8 8-1-8-9-8 8-1 9-9" fill="#efa75e"/>
     </g>
   </symbol>
+  <symbol id="art-voice" viewBox="0 0 250 200">
+    <g stroke-linejoin="round" stroke-linecap="round">
+      <path d="m13 124 115 62 109-59M26 162l187-84M55 104l142 68" fill="none" stroke="currentColor" opacity=".42" stroke-dasharray="3 5"/>
+      <path d="m35 157 132-57 60 25-135 59Z" fill="#ac5c28" opacity=".14"/>
+      <g transform="matrix(1 -.32 0 1 46 66)">
+        <g stroke="#96522c" stroke-width="1.8">
+          <rect x="7" y="5" width="149" height="101" rx="11" fill="url(#copper)"/>
+          <rect width="149" height="101" rx="11" fill="url(#sheet)"/>
+          <path d="M0 22h149" fill="none"/>
+        </g>
+        <path d="M11 11h1m9 0h1m9 0h1" stroke="#b56133" stroke-width="5"/>
+        <path d="M110 11h27" stroke="#db9157" stroke-width="3"/>
+        <rect x="10" y="31" width="129" height="60" rx="6" stroke="#e6a365" fill="#fffae9"/>
+        <path d="M23 45h28m8 0h29m-65 10h54m-54 10h35" fill="none" stroke="#f2be85" stroke-width="5"/>
+        <rect x="99" y="43" width="29" height="13" rx="4" fill="#ffb765" stroke="#ba6731"/>
+        <rect x="-16" y="64" width="119" height="50" rx="13" fill="#c2733c" stroke="#793e2a" stroke-width="2"/>
+        <rect x="-20" y="60" width="119" height="50" rx="13" fill="#562e31" stroke="#884629" stroke-width="2"/>
+        <rect x="-17" y="63" width="113" height="44" rx="10" fill="none" stroke="#b16b47"/>
+        <path d="M-5 83v4m8-9v14m8-20v26m8-18v10m8-15v20m8-26v32m8-23v14m8-19v24m8-17v10m8-15v20m8-14v8m8-6v4" stroke="url(#sheet)" stroke-width="4.5"/>
+      </g>
+      <path d="m158 87 59 29-22 7 21 29-16 12-21-31-12 19Z" fill="url(#copper)" stroke="#874324" stroke-width="2.5"/>
+      <path d="m155 81 59 29-24 9 21 29-13 9-21-30-13 18Z" fill="url(#sheet)" stroke="#874324" stroke-width="2.5"/>
+      <path d="m161 89 37 19m-31 29-6-43" fill="none" stroke="#fffcea" stroke-width="3"/>
+      <path d="M45 15q1 16 16 17-15 1-16 17-1-16-16-17 15-1 16-17m176 33q0 10 10 10-10 1-10 11-1-10-11-11 10 0 11-10" fill="#eda055"/>
+    </g>
+  </symbol>
   <symbol id="art-devices" viewBox="0 0 250 200">
     <g stroke-linejoin="round" stroke-linecap="round">
       <path d="m8 124 118 64 118-66M9 96l158 85M228 87 73 170" fill="none" stroke="currentColor" opacity=".4" stroke-dasharray="3 5"/>
@@ -162,17 +188,17 @@
       <section id="projects">
         <div class="heading">
           <h2 id="project-title">精选项目</h2>
-          <button class="js" id="see-all" aria-controls="catalog" aria-expanded="false"><span>全部 5 个项目</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <button class="js" id="see-all" aria-controls="catalog" aria-expanded="false"><span>全部 6 个项目</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
         </div>
-        <div class="features"><a class="feature layers" href="#project-1">
-  <span class="tech">C++ · Markdown</span>
-  <h3>Moli-s-dream</h3><p>生成这个主页的静态站点工具</p>
+        <div class="features"><a class="feature voice" href="#project-freefall">
+  <span class="tech">Python · Tauri<span class="badge">已发布</span></span>
+  <h3>Freefall-Windows</h3><p>用语音操作 Windows 应用</p>
   <span class="more">查看详情 <svg aria-hidden="true"><use href="#arrow"/></svg></span>
-  <svg class="art" viewBox="0 0 250 200" aria-hidden="true"><use href="#art-layers"/></svg>
+  <svg class="art" viewBox="0 0 250 200" aria-hidden="true"><use href="#art-voice"/></svg>
 </a>
 <a class="feature devices" href="#project-2">
-  <span class="tech">Kotlin · Rust<span class="badge">开发中</span></span>
-  <h3>Toolin</h3><p>在手机上接着用电脑端 Codex</p>
+  <span class="tech">Kotlin · Rust<span class="badge">预览版</span></span>
+  <h3>Toolin</h3><p>在手机上查看电脑端 Codex 会话</p>
   <span class="more">查看详情 <svg aria-hidden="true"><use href="#arrow"/></svg></span>
   <svg class="art" viewBox="0 0 250 200" aria-hidden="true"><use href="#art-devices"/></svg>
 </a>
@@ -180,16 +206,26 @@
         <div id="catalog">
           <div class="filter-line js">
             <div class="filters" role="group" aria-label="作品类别">
-              <button type="button" aria-pressed="true" data-filter="">全部</button><button type="button" aria-pressed="false" data-filter="网站">网站</button>
-<button type="button" aria-pressed="false" data-filter="工具">工具</button>
+              <button type="button" aria-pressed="true" data-filter="">全部</button><button type="button" aria-pressed="false" data-filter="工具">工具</button>
+<button type="button" aria-pressed="false" data-filter="网站">网站</button>
 <button type="button" aria-pressed="false" data-filter="游戏">游戏</button>
 
             </div>
             <label><svg aria-hidden="true"><use href="#magnify"/></svg><input id="project-q" type="search" placeholder="搜索项目或技术" aria-label="搜索项目或技术"></label>
           </div>
-          <div class="rows"><article id="project-1" class="project" data-category="网站" data-k="Moli-s-dream">
-  <h3><a href="#project-1"><span class="project-name">Moli-s-dream</span><span class="desc">生成这个主页的静态站点工具</span><span class="tech">C++ · Markdown</span><svg aria-hidden="true"><use href="#arrow"/></svg></a></h3>
-  <div class="details"><p>用 C++ 写的静态站点生成器搭的这个主页：自己解析 Markdown、渲染模板、生成搜索索引，连头像 SVG 和像素吉祥物都由代码画出来。跑一次就产出零依赖的纯静态页面。</p>
+          <div class="rows"><article id="project-freefall" class="project" data-category="工具" data-k="Freefall-Windows">
+  <h3><a href="#project-freefall"><span class="project-name">Freefall-Windows<span class="badge">已发布</span></span><span class="desc">用语音操作 Windows 应用</span><span class="tech">Python · Tauri</span><svg aria-hidden="true"><use href="#arrow"/></svg></a></h3>
+  <div class="details"><p>基于开源项目 <strong>Freefall</strong> 的 Windows 增强版。选定一个窗口，就能用语音或文字让助手查找按钮、读取屏幕文字，或在搜索框里输入关键词。</p>
+<p>简单的窗口指令可以在本机执行。需要多步操作时，可以接入 ChatGPT、Codex 或本地视觉模型，通过置顶浮窗随时补充要求。</p>
+<ul>
+  <li><a href="https://github.com/Moli50249/Freefall-Windows/releases/latest" target="_blank" rel="noopener">下载 Windows 版</a></li>
+  <li><a href="https://github.com/Moli50249/Freefall-Windows" target="_blank" rel="noopener">源码</a></li>
+</ul>
+</div>
+</article>
+<article id="project-1" class="project" data-category="网站" data-k="Moli-s-dream">
+  <h3><a href="#project-1"><span class="project-name">Moli-s-dream</span><span class="desc">从 Markdown 生成个人主页</span><span class="tech">C++ · Markdown</span><svg aria-hidden="true"><use href="#arrow"/></svg></a></h3>
+  <div class="details"><p>这个主页由我写的 C++17 静态站点生成器构建。写一份 Markdown，就能同时更新作品索引、站内搜索和像素工作台。点开工作台，还能玩一局弹幕游戏 <strong>港湾夜战</strong>。</p>
 <ul>
   <li><a href="https://github.com/Moli50249/Moli-s-dream" target="_blank" rel="noopener">源码</a></li>
   <li><a href="https://moli50249.github.io/Moli-s-dream/" target="_blank" rel="noopener">在线预览</a></li>
@@ -197,8 +233,9 @@
 </div>
 </article>
 <article id="project-2" class="project" data-category="工具" data-k="Toolin">
-  <h3><a href="#project-2"><span class="project-name">Toolin<span class="badge">开发中</span></span><span class="desc">在手机上接着用电脑端 Codex</span><span class="tech">Kotlin · Rust</span><svg aria-hidden="true"><use href="#arrow"/></svg></a></h3>
-  <div class="details"><p>让 Android 手机成为 Windows Codex 的移动协作端。Windows Bridge 与手机客户端通过 TLS 配对、TOTP/HMAC 签名同步会话、消息和工作区文件预览。Kotlin / Compose + Rust / Tokio。</p>
+  <h3><a href="#project-2"><span class="project-name">Toolin<span class="badge">预览版</span></span><span class="desc">在手机上查看电脑端 Codex 会话</span><span class="tech">Kotlin · Rust</span><svg aria-hidden="true"><use href="#arrow"/></svg></a></h3>
+  <div class="details"><p>将 Android 手机与 Windows 上的 Codex 插件配对，就能查看历史会话和工作区文件，无需自建中转服务器。</p>
+<p>当前是会话同步预览版，支持推送已保存的消息和断线重连。实时双向收发和工具审批仍在验证中。</p>
 <ul>
   <li><a href="https://github.com/Moli50249/Unfinished_Toolin" target="_blank" rel="noopener">源码</a></li>
 </ul>
@@ -206,7 +243,7 @@
 </article>
 <article id="project-3" class="project" data-category="工具" data-k="pc-exe-to-apk">
   <h3><a href="#project-3"><span class="project-name">pc-exe-to-apk</span><span class="desc">把 Windows 网页应用移植到 Android</span><span class="tech">Electron · WebView</span><svg aria-hidden="true"><use href="#arrow"/></svg></a></h3>
-  <div class="details"><p>把 Electron / CEF 网页壳类的 Windows 程序改造成可安装的 Android APK：识别程序类型、还原加密资源、提取图标、生成 WebView 工程，最后构建并验证 APK。来自一次真实的 PC 游戏移植实践。</p>
+  <div class="details"><p>把一次 PC 游戏移植的经验整理成了 WorkBuddy 技能包。它能识别基于 Electron 或 CEF 的网页应用，提取图标，生成 Android WebView 工程，并构建和验证 APK。</p>
 <ul>
   <li><a href="https://github.com/Moli50249/pc-exe-to-apk" target="_blank" rel="noopener">源码</a></li>
 </ul>
@@ -222,7 +259,7 @@
 </article>
 <article id="project-5" class="project" data-category="游戏" data-k="Only-play">
   <h3><a href="#project-5"><span class="project-name">Only-play</span><span class="desc">在命令行里玩猜数字</span><span class="tech">Python</span><svg aria-hidden="true"><use href="#arrow"/></svg></a></h3>
-  <div class="details"><p>单文件 Python 命令行猜数字小游戏：输入校验、次数统计、异常处理，规则简单但把基础语法串成了一条完整链路。用来练手，也在练习把 README 写清楚。</p>
+  <div class="details"><p>电脑在 1 到 100 之间选一个整数。每猜一次，它都会提示偏大还是偏小，猜中后公布总次数。我用这个单文件小游戏练习 Python 的循环、输入校验和异常处理。</p>
 <ul>
   <li><a href="https://github.com/Moli50249/Only-play" target="_blank" rel="noopener">源码</a></li>
 </ul>
@@ -252,7 +289,7 @@
 </div>
 <p>想聊代码、工具或者游戏，都可以发邮件给我。</p>
 </div>
-          <ul class="stats"><li><b>5</b>个项目</li><li><b>7</b>项技能</li><li><b>4</b>段经历</li></ul>
+          <ul class="stats"><li><b>6</b>个项目</li><li><b>7</b>项技能</li><li><b>4</b>段经历</li></ul>
         </div>
       </section>
       <section id="skills">
@@ -466,7 +503,7 @@
     </div>
   </div>
 </dialog>
-<script type="application/json" id="site-index">[{"label":"作品","kind":"区块","t":"作品","s":"projects"},{"label":"关于我","kind":"区块","t":"关于我","s":"about"},{"label":"技能","kind":"区块","t":"技能","s":"skills"},{"label":"日常","kind":"区块","t":"日常","s":"interests"},{"label":"经历","kind":"区块","t":"经历","s":"timeline"},{"label":"核心面板","kind":"区块","t":"核心面板","s":"core"},{"label":"莫璃：我来自辽宁（辽D），现在在沈阳理工大学读书，主要写 C/C++ 和 Python。","kind":"关于 · 自述","t":"关于我","s":"about"},{"label":"莫璃：我喜欢把想法做成能跑起来的东西：静态站点生成器、跨平台小工具、手机和电脑之间的协作插件，都动手做过一些。","kind":"关于 · 自述","t":"关于我","s":"about"},{"label":"莫璃：我用 AI 来加速学习和调试，但更在意能不能把原理讲清楚。基础还差得远，不过一直在补。","kind":"关于 · 自述","t":"关于我","s":"about"},{"label":"编程","kind":"技能分组","t":"技能","s":"skills"},{"label":"C/C++","kind":"技能 · 编程","t":"技能","s":"skills"},{"label":"Python","kind":"技能 · 编程","t":"技能","s":"skills"},{"label":"Git / GitHub","kind":"技能 · 编程","t":"技能","s":"skills"},{"label":"Markdown / 静态站点","kind":"技能 · 编程","t":"技能","s":"skills"},{"label":"工具与方向","kind":"技能分组","t":"技能","s":"skills"},{"label":"AI 工具链","kind":"技能 · 工具与方向","t":"技能","s":"skills"},{"label":"Android / WebView","kind":"技能 · 工具与方向","t":"技能","s":"skills"},{"label":"Rust（学习中）","kind":"技能 · 工具与方向","t":"技能","s":"skills"},{"label":"游戏","kind":"兴趣分组","t":"日常","s":"interests"},{"label":"明日方舟","kind":"兴趣 · 游戏","t":"日常","s":"interests"},{"label":"崩坏：星穹铁道","kind":"兴趣 · 游戏","t":"日常","s":"interests"},{"label":"绝区零","kind":"兴趣 · 游戏","t":"日常","s":"interests"},{"label":"音游","kind":"兴趣 · 游戏","t":"日常","s":"interests"},{"label":"运动","kind":"兴趣分组","t":"日常","s":"interests"},{"label":"跑步","kind":"兴趣 · 运动","t":"日常","s":"interests"},{"label":"骑行","kind":"兴趣 · 运动","t":"日常","s":"interests"},{"label":"羽毛球","kind":"兴趣 · 运动","t":"日常","s":"interests"},{"label":"乒乓球","kind":"兴趣 · 运动","t":"日常","s":"interests"},{"label":"Moli-s-dream","kind":"项目","t":"作品","s":"projects"},{"label":"Toolin","kind":"项目","t":"作品","s":"projects"},{"label":"pc-exe-to-apk","kind":"项目","t":"作品","s":"projects"},{"label":"LePaoStudio","kind":"项目","t":"作品","s":"projects"},{"label":"Only-play","kind":"项目","t":"作品","s":"projects"},{"label":"沈阳理工大学","kind":"经历 · 2026 - 至今","t":"经历","s":"timeline"},{"label":"高中","kind":"经历 · 2023 - 2026","t":"经历","s":"timeline"},{"label":"初中","kind":"经历 · 2020 - 2023","t":"经历","s":"timeline"},{"label":"小学","kind":"经历 · 2014 - 2020","t":"经历","s":"timeline"},{"label":"莫璃","kind":"规格","t":"核心面板","s":"core"},{"label":"辽宁 · 辽D","kind":"规格","t":"核心面板","s":"core"},{"label":"1914304626@qq.com","kind":"规格","t":"核心面板","s":"core"},{"label":"Moli50249","kind":"规格","t":"核心面板","s":"core"},{"label":"MOLI-50249","kind":"规格","t":"核心面板","s":"core"},{"label":"BUILD / 2026","kind":"规格","t":"核心面板","s":"core"}]</script>
+<script type="application/json" id="site-index">[{"label":"作品","kind":"区块","t":"作品","s":"projects"},{"label":"关于我","kind":"区块","t":"关于我","s":"about"},{"label":"技能","kind":"区块","t":"技能","s":"skills"},{"label":"日常","kind":"区块","t":"日常","s":"interests"},{"label":"经历","kind":"区块","t":"经历","s":"timeline"},{"label":"核心面板","kind":"区块","t":"核心面板","s":"core"},{"label":"莫璃：我来自辽宁（辽D），现在在沈阳理工大学读书，主要写 C/C++ 和 Python。","kind":"关于 · 自述","t":"关于我","s":"about"},{"label":"莫璃：我喜欢把想法做成能跑起来的东西：静态站点生成器、跨平台小工具、手机和电脑之间的协作插件，都动手做过一些。","kind":"关于 · 自述","t":"关于我","s":"about"},{"label":"莫璃：我用 AI 来加速学习和调试，但更在意能不能把原理讲清楚。基础还差得远，不过一直在补。","kind":"关于 · 自述","t":"关于我","s":"about"},{"label":"编程","kind":"技能分组","t":"技能","s":"skills"},{"label":"C/C++","kind":"技能 · 编程","t":"技能","s":"skills"},{"label":"Python","kind":"技能 · 编程","t":"技能","s":"skills"},{"label":"Git / GitHub","kind":"技能 · 编程","t":"技能","s":"skills"},{"label":"Markdown / 静态站点","kind":"技能 · 编程","t":"技能","s":"skills"},{"label":"工具与方向","kind":"技能分组","t":"技能","s":"skills"},{"label":"AI 工具链","kind":"技能 · 工具与方向","t":"技能","s":"skills"},{"label":"Android / WebView","kind":"技能 · 工具与方向","t":"技能","s":"skills"},{"label":"Rust（学习中）","kind":"技能 · 工具与方向","t":"技能","s":"skills"},{"label":"游戏","kind":"兴趣分组","t":"日常","s":"interests"},{"label":"明日方舟","kind":"兴趣 · 游戏","t":"日常","s":"interests"},{"label":"崩坏：星穹铁道","kind":"兴趣 · 游戏","t":"日常","s":"interests"},{"label":"绝区零","kind":"兴趣 · 游戏","t":"日常","s":"interests"},{"label":"音游","kind":"兴趣 · 游戏","t":"日常","s":"interests"},{"label":"运动","kind":"兴趣分组","t":"日常","s":"interests"},{"label":"跑步","kind":"兴趣 · 运动","t":"日常","s":"interests"},{"label":"骑行","kind":"兴趣 · 运动","t":"日常","s":"interests"},{"label":"羽毛球","kind":"兴趣 · 运动","t":"日常","s":"interests"},{"label":"乒乓球","kind":"兴趣 · 运动","t":"日常","s":"interests"},{"label":"Freefall-Windows","kind":"项目","t":"作品","s":"projects"},{"label":"Moli-s-dream","kind":"项目","t":"作品","s":"projects"},{"label":"Toolin","kind":"项目","t":"作品","s":"projects"},{"label":"pc-exe-to-apk","kind":"项目","t":"作品","s":"projects"},{"label":"LePaoStudio","kind":"项目","t":"作品","s":"projects"},{"label":"Only-play","kind":"项目","t":"作品","s":"projects"},{"label":"沈阳理工大学","kind":"经历 · 2026 - 至今","t":"经历","s":"timeline"},{"label":"高中","kind":"经历 · 2023 - 2026","t":"经历","s":"timeline"},{"label":"初中","kind":"经历 · 2020 - 2023","t":"经历","s":"timeline"},{"label":"小学","kind":"经历 · 2014 - 2020","t":"经历","s":"timeline"},{"label":"莫璃","kind":"规格","t":"核心面板","s":"core"},{"label":"辽宁 · 辽D","kind":"规格","t":"核心面板","s":"core"},{"label":"1914304626@qq.com","kind":"规格","t":"核心面板","s":"core"},{"label":"Moli50249","kind":"规格","t":"核心面板","s":"core"},{"label":"MOLI-50249","kind":"规格","t":"核心面板","s":"core"},{"label":"BUILD / 2026","kind":"规格","t":"核心面板","s":"core"}]</script>
 <script src="fx.js"></script>
 <script src="site.js"></script>
 </body>

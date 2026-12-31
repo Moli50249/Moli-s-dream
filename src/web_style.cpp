@@ -740,6 +740,9 @@ dialog::backdrop {background:#14111f99;backdrop-filter:blur(6px)}
   #core-board {grid-template-columns:1fr 1fr}
   .folders a {flex-direction:column;gap:2px;padding:5px}
 }
+@media (min-width:701px) and (max-width:760px) {
+  .feature h3 {font-size:1.43rem}
+}
 @media (max-width:700px) {
   :root {--bar:64px}
   .brand {font-size:1.22rem;gap:9px}
@@ -807,6 +810,7 @@ dialog::backdrop {background:#14111f99;backdrop-filter:blur(6px)}
   .hero p {font-size:.9rem}
   .bar>.brand img {display:none}
   .cta a,.cta .primary {padding-inline:11px}
+  .feature h3 {font-size:1.34rem;max-width:73%}
   .art {width:27%;top:41%}
   .feature p {max-width:77%}
   .folders a {flex-direction:column;font-size:.78rem}
