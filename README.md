@@ -1,13 +1,16 @@
 # Moli’s Dream · 莫璃的个人主页
 
-[访问主页](https://moli50249.github.io/Moli-s-dream/)
+[访问主页](https://moli50249.github.io/Moli-s-dream/) · [全部作品](https://moli50249.github.io/Moli-s-dream/#catalog) · [构建与预览](#构建与预览) · [添加作品](#添加作品)
 
-用 C++17 编写的静态站点生成器。构建时读取 `content/` 里的配置、Markdown 和图片，输出可以直接放在 GitHub Pages 上的 HTML、CSS 和 JavaScript。浏览器运行时无需后端或第三方框架。
+这里是我的个人主页，也是生成它的 C++17 工具。作品介绍只在 [projects.md](content/projects.md) 里写一次。构建时，生成器把它整理成作品卡片、可搜索的索引和像素工作台里的文件。生成的 HTML、CSS 和 JavaScript 可以直接部署到 GitHub Pages，无需后端或第三方框架。
 
-- 首页沿用暮色港湾壁纸。点击「全部项目」进入作品索引，按类别筛选，或输入技术名称查找项目。点击卡片或列表项查看详情和源码链接。
-- 电脑左侧固定显示目录，随滚动高亮当前章节。宽度不超过 960 像素时，点顶部菜单打开侧边抽屉。按 `/` 打开站内搜索，用方向键选择，按回车跳转。
-- 点侧边栏的「像素工作台」或首屏时钟旁的小猫打开工作台。文件夹与正文共用同一份内容，底部的核心面板展示站点信息和芯片动效。
-- 「关于我」只统计实际的项目、技术技能和经历。游戏与运动收在「代码之外」，不计入技能数。
+[![主页预览，左侧是站点目录，右侧是暮色港湾和精选作品](docs/preview.jpg)](https://moli50249.github.io/Moli-s-dream/)
+
+## 逛逛主页
+
+- **按技术找项目**。打开[作品索引](https://moli50249.github.io/Moli-s-dream/#catalog)，在「工具」里搜 `Tauri`，就能找到 [Freefall-Windows](https://moli50249.github.io/Moli-s-dream/#project-freefall) 的下载和首次运行说明。
+- **按正文找内容**。在主页按 `/`，输入「小船」，用方向键选中 Moli-s-dream，再按回车打开介绍。搜索也能找到技能、兴趣和经历。
+- **打开像素工作台**。点左侧目录的「像素工作台」或时钟旁的小猫，可以翻看项目文件，也可以玩[港湾夜战](#彩蛋--港湾夜战)。屏幕宽度不超过 960 像素时，点顶部菜单展开目录。
 
 ## 2027 元旦限定
 
@@ -25,7 +28,14 @@
 
 ## 构建与预览
 
-在仓库根目录执行。使用支持 C++17 的编译器，以下两种构建方法任选一种。
+只想查看现成的页面，可以下载仓库后直接打开根目录的 `index.html`。需要修改内容时，先准备 Git 和支持 C++17 的编译器。
+
+```sh
+git clone https://github.com/Moli50249/Moli-s-dream.git
+cd Moli-s-dream
+```
+
+在仓库根目录任选下面一种方法构建。生成器会把页面和本地资源写入 `dist/`。
 
 **CMake**
 
@@ -58,7 +68,7 @@ g++ -std=c++17 -O2 -Wall -Wextra -Isrc $sources -o ssg.exe
 python -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-生成器接受 `ssg [内容目录] [输出目录] [--no-gate]`，默认目录为 `content` 和 `dist`。附加 `--no-gate` 只跳过本次生成的进场门。修改内容后重新运行生成器并刷新页面即可，修改 C++ 源码后需要先重新编译。
+生成器接受 `ssg [内容目录] [输出目录] [--no-gate]`，默认目录为 `content` 和 `dist`。`--no-gate` 只跳过本次生成的进场门，元旦礼盒按日期独立判断。修改内容后重新运行生成器并刷新页面即可，修改 C++ 源码后需要先重新编译。
 
 ## 更新内容
 
@@ -76,6 +86,8 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 ### 添加作品
 
+打开 [content/projects.md](content/projects.md)，在末尾新增一条记录。下面节选了现有项目作为格式示例。新增时请换成自己的项目名、固定链接名和网址。
+
 ```md
 ## Freefall-Windows
 @ 工具 | Python · Tauri | 用语音操作 Windows 应用 | voice | 已发布 | freefall
@@ -90,6 +102,8 @@ python -m http.server 8000 --bind 127.0.0.1 --directory dist
 建议为新增项目填写唯一的固定链接名，以小写字母开头，只用小写字母、数字和连字符，避开页面保留的 `name`、`title`、`q`。上例的分享链接是 `#project-freefall`，调整展示顺序后仍可使用。未填链接名的项目按相对顺序自动编号为 `#project-1`、`#project-2` 等，保留旧项目的相对顺序即可兼容原链接。
 
 正文支持段落、列表、分隔线、粗体、斜体、行内代码和链接。详情页的源码与预览链接用 Markdown 列表填写。
+
+重新生成后，打开 `dist/index.html#catalog` 搜索新项目，检查详情和链接，再从像素工作台的项目列表打开同一个项目。若设置了固定链接名，还可以把 `#catalog` 换成 `#project-固定链接名`，确认分享链接能直接打开详情。
 
 ### 常用配置
 

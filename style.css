@@ -146,6 +146,7 @@ input[type=search] {background:none;border:none;flex:1;color:var(--text);font-si
 #empty {text-align:center;padding:40px 0}
 .ready .project .details {display:none}
 .details {overflow-wrap:anywhere;line-height:1.9;margin:18px 0 10px}
+.details p + p {margin-top:.75em}
 .details ul {display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;padding:0;list-style:none}
 .details a {display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--edge);border-radius:24px;padding:6px 24px;min-height:46px;font-weight:600}
 .details li:first-child a {background:var(--gold);color:var(--on-gold);border:0}
@@ -786,6 +787,11 @@ dialog::backdrop {background:#14111f99;backdrop-filter:blur(6px)}
   .files small {font-size:.81rem}
   dialog {padding:18px 20px}
   .dialog-top h2 {font-size:1.24rem}
+}
+@media screen and (max-width:500px) {
+  .details ul {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .details li:first-child:nth-last-child(odd) {grid-column:1/-1}
+  .details li a {width:100%;padding:6px 10px}
 }
 @media (max-width:390px) {
   .brand {font-size:1.08rem;gap:6px}
