@@ -133,6 +133,11 @@
 #ny-launch:active {transform:scale(.95)}
 body:has(#back-top:not([hidden])) #ny-launch {right:76px}
 body:has(dialog[open]) #ny-launch {display:none}
+/* 活动结束时这份样式会一起移除。 */
+footer.wrap {padding-bottom:max(78px,calc(60px + env(safe-area-inset-bottom)))}
+@media (max-height:510px) and (min-width:480px) {
+  .hero .cat {left:0;right:auto}
+}
 @media(max-aspect-ratio:4/5) {
   #ny-intro .ny-trim {width:min(50vw,29dvh);top:0}
   #ny-intro .ny-skip {top:auto;bottom:max(2dvh,env(safe-area-inset-bottom));right:50%;transform:translateX(50%);background:none;border:0;backdrop-filter:none}

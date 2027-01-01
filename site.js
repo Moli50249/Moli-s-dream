@@ -236,7 +236,7 @@
     };
     drawer.addEventListener('close', () => menu.setAttribute('aria-expanded', 'false'));
     drawer.addEventListener('click', e => {
-      if (e.target.closest('a, [data-desk]')) drawer.close();
+      if (e.target.closest('a')) drawer.close();
     }, true);
     let last, scheduled = false;
     function update() {
@@ -289,15 +289,40 @@
       clearTimeout(restore);
       restore = setTimeout(() => { copy.textContent = '复制邮箱'; }, 2700);
     };
+  }
+
+  function initClock() {
+    // 截止小时（不含）、问候语、是否打盹。与时钟共用访客的本地时间。
+    const greetings = [
+      [5,  '嘘，港湾睡着了。', true],
+      [7,  '早呀，天亮啦！'],
+      [9,  '早安，吃早餐了吗？'],
+      [11, '上午好，喝口水吧！'],
+      [13, '午饭吃什么呀？'],
+      [14, '一起眯一会儿？', true],
+      [17, '下午好，伸个懒腰～'],
+      [19, '陪我看看晚霞吧！'],
+      [22, '晚上好，来玩一局？'],
+      [24, '夜深了，早点睡！', true]
+    ];
+    const message = $('#cat-message'), clocks = all('.clock');
+    let timer;
     function tick() {
+      clearTimeout(timer);
+      if (document.hidden) return;
       const now = new Date();
-      all('.clock').forEach(el => {
-        el.textContent = now.toLocaleTimeString('zh-CN', { hour:'2-digit', minute:'2-digit', hour12:false });
+      const [, text, asleep = false] = greetings.find(([until]) => now.getHours() < until);
+      if (message.textContent !== text) message.textContent = text;
+      root.classList.toggle('cat-nap', asleep);
+      const time = now.toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
+      clocks.forEach(el => {
+        el.textContent = time;
         el.dateTime = now.toISOString();
       });
+      timer = setTimeout(tick, 60000 - now.getTime() % 60000);
     }
+    document.addEventListener('visibilitychange', tick);
     tick();
-    setInterval(tick, 15000);
   }
 
   function showProject(row) {
@@ -540,6 +565,7 @@
       });
     });
     initNav();
+    initClock();
     initCatalog();
     initSearch();
     initDesk();

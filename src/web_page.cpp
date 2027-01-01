@@ -66,7 +66,9 @@ std::string webPageHtml() {
       <path fill="#2c2430" d="M2 2h2V0h2v2h2v2h2v2h10V4h2V2h2V0h2v2h2v8h2v10h-2v2h-4v2H6v-2H2v-2H0V10h2z"/>
       <path fill="#ffd494" d="M4 4h2v2h2v2h14V6h2V4h2v8h2v6h-2v2h-4v2H8v-2H4v-2H2v-6h2z"/>
       <path fill="#ee965a" d="M4 6h2v4H4zm20 0h2v4h-2zM11 8h2v3h-2zm6 0h2v3h-2zM4 16h4v2H4zm18 0h4v2h-4z"/>
-      <path fill="#382c32" d="M8 13h2v4H8zm12 0h2v4h-2zm-6 3h2v2h-2z"/>
+      <path fill="#382c32" d="M14 16h2v2h-2z"/>
+      <path fill="var(--cat-eyes,#382c32)" d="M8 13h2v4H8zm12 0h2v4h-2z"/>
+      <path fill="var(--cat-lids,transparent)" d="M7 14h1v1h3v-1h1v2h-1v1H8v-1H7zm11 0h1v1h3v-1h1v2h-1v1h-3v-1h-1z"/>
     </g>
   </symbol>
   <symbol id="folder" viewBox="0 0 30 24">
@@ -174,7 +176,6 @@ std::string webPageHtml() {
           {{nav}}
           <a href="#core">核心面板</a>
         </nav>
-        <button class="js" data-desk aria-haspopup="dialog"><svg aria-hidden="true"><use href="#cat"/></svg>像素工作台</button>
       </div>
       <button id="theme-btn" class="js" aria-label="切换深浅色"><svg class="dark-only" aria-hidden="true"><use href="#sun"/></svg><svg class="light-only" aria-hidden="true"><use href="#moon"/></svg><span class="dark-only">浅色模式</span><span class="light-only">深色模式</span></button>
       <button id="menu" class="js" aria-expanded="false" aria-controls="drawer" aria-haspopup="dialog" aria-label="打开目录"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
@@ -195,7 +196,11 @@ std::string webPageHtml() {
           <a href="{{github}}" target="_blank" rel="noopener">GitHub<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
           <a href="mailto:{{email}}" aria-label="邮件联系我"><svg aria-hidden="true"><use href="#mail"/></svg><span>联系我</span></a>
         </div>
-        <button class="cat js" data-desk title="像素工作台" aria-label="打开像素工作台"><svg><use href="#cat"/></svg><time class="clock" aria-label="本地时间"></time></button>
+        <button class="cat js" data-desk aria-haspopup="dialog" aria-label="打开像素工作台" aria-describedby="cat-message cat-time">
+          <svg aria-hidden="true"><use href="#cat"/></svg>
+          <span id="cat-message"></span>
+          <time id="cat-time" class="clock"></time>
+        </button>
       </div>
     </section>
 
@@ -238,7 +243,10 @@ std::string webPageHtml() {
         {{timeline}}
       </section>
       <section id="core">
-        <div class="heading"><h2>核心面板</h2><button data-desk class="js"><svg aria-hidden="true"><use href="#cat"/></svg>像素工作台</button></div>
+        <div class="heading">
+          <h2>核心面板</h2>
+          <button data-desk class="js" aria-haspopup="dialog" aria-label="打开像素工作台"><svg aria-hidden="true"><use href="#cat"/></svg></button>
+        </div>
         <div id="core-board" data-label="{{chip_label}}" data-sub="{{chip_sub}}">
           <div class="board-hud">{{core_specs}}</div>
           <canvas id="chip-canvas" aria-hidden="true"></canvas>

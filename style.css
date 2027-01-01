@@ -53,18 +53,18 @@ svg:not(.art,.symbols) {width:1.25rem;height:1.25rem;fill:none;stroke:currentCol
 #search-open {gap:9px;justify-content:start;padding:0 11px;color:var(--muted);background:var(--bg);border:1px solid var(--edge);border-radius:12px;font-size:.89rem}
 #search-open kbd {margin-left:auto;color:var(--muted);border:1px solid var(--edge);background:var(--panel);border-radius:5px;padding:1px 6px;font: .8rem/1.4 var(--mono)}
 #search-open:hover {border-color:var(--accent);color:var(--accent)}
-#rail {display:flex;flex-direction:column;flex:1;gap:32px}
+#rail {flex:1}
 #nav {display:grid;gap:5px;margin-top:24px}
-#nav a,#rail button,#theme-btn {border-radius:12px;padding:0 14px;min-height:46px;gap:14px;font-size:.95rem;font-weight:500;justify-content:start;color:var(--muted)}
+#nav a,#theme-btn {border-radius:12px;padding:0 14px;min-height:46px;gap:14px;font-size:.95rem;font-weight:500;justify-content:start;color:var(--muted)}
 #nav a svg,#theme-btn svg,#search-open svg {width:18px;height:18px}
-#nav a:hover,#rail button:hover,#theme-btn:hover {background:var(--bg);color:var(--text)}
+#nav a:hover,#theme-btn:hover {background:var(--bg);color:var(--text)}
 #nav a[aria-current] {color:var(--accent);background:color-mix(in srgb,var(--gold) 15%,var(--panel));font-weight:650}
 [data-theme=light] #nav a[aria-current] {background:color-mix(in srgb,var(--gold) 35%,var(--panel))}
 #nav a[aria-current]::after {content:"";display:block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-left:auto}
-#rail button {position:relative;margin-top:auto}
-#rail button::before {content:"";position:absolute;top:-10px;inset-inline:5px;height:1px;background:var(--edge)}
-#rail button svg {margin-inline:-1px}
-#theme-btn {margin-top:3px}
+@media (min-width:961px) {
+  #theme-btn {position:relative;margin-top:21px}
+  #theme-btn::before {content:"";position:absolute;top:-10px;inset-inline:5px;height:1px;background:var(--edge)}
+}
 #menu,.dialog-top button {width:44px;border-radius:50%}
 #menu:hover,.dialog-top button:hover {background:color-mix(in srgb,currentColor 12%,transparent)}
 #progress {height:2px;position:fixed;top:0;inset-inline:var(--rail-width) 0;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--secondary),var(--gold))}
@@ -92,12 +92,18 @@ svg:not(.art,.symbols) {width:1.25rem;height:1.25rem;fill:none;stroke:currentCol
 .cta a,.cat {gap:10px;background:#1c162566;backdrop-filter:blur(8px);border:1px solid #ffffff61;border-radius:50px}
 .cta a {min-height:49px;justify-content:center;padding:0 24px}
 .cta svg {width:18px;height:18px}
-.cta a:hover,.cat:hover {background:#ffffff30;transform:translateY(-2px);border-color:#fffc}
+.cta a:hover {background:#ffffff30;transform:translateY(-2px);border-color:#fffc}
 .cta .primary {background:var(--gold);border-color:transparent;color:var(--on-gold);padding-inline:27px}
 .cta .primary:hover {background:color-mix(in srgb,var(--gold) 85%,white)}
-.cat {position:absolute;bottom:27px;right:0;min-height:44px;padding:0 16px;gap:11px;font:600 .95rem var(--mono);letter-spacing:.08em;color:#fff6e6;border-color:#ffffff38}
-.cat svg:not(.art) {width:24px;height:20px}
-.cat:hover svg,[data-desk]:hover svg {animation:hop .5s ease}
+.cat {position:absolute;bottom:23px;right:0;max-width:100%;padding:6px 16px 6px 13px;gap:10px;background:#21192bc2;color:#fff7ed;border-color:#ffddaa54;font-size:.9rem;line-height:1.4}
+.cat:hover {background:#21192be0;transform:translateY(-2px);border-color:#ffda9eb3}
+.cat .clock {padding-left:12px;border-left:1px solid #ffebcf47;font:600 .95rem/1 var(--mono);letter-spacing:.05em;color:#ffda9e}
+[data-desk] svg:not(.art) {width:25px;height:20px}
+#core [data-desk] {width:44px;border-radius:50%}
+#core [data-desk] svg {width:30px;height:24px}
+#core [data-desk]:hover {background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.cat-nap [data-desk]:not(:hover,:focus-visible) {--cat-eyes:transparent;--cat-lids:#382c32}
+[data-desk]:is(:hover,:focus-visible) svg {animation:hop .5s ease}
 @keyframes hop {50% {transform:translateY(-6px) rotate(-8deg)}}
 
 /* 精选卡片和作品索引 */
@@ -107,7 +113,7 @@ svg:not(.art,.symbols) {width:1.25rem;height:1.25rem;fill:none;stroke:currentCol
 .heading>span,.heading button,.filter-line {color:var(--muted);font-size:.92rem}
 .heading button:hover,.more,.details a,.stats b,#results a:hover,footer a:hover,#empty button {color:var(--accent)}
 .heading button svg,.more svg {width:18px;height:18px;transition:transform .2s}
-.heading button:hover svg,.feature:hover .more svg {transform:translateX(4px)}
+#see-all:hover svg,.feature:hover .more svg {transform:translateX(4px)}
 #see-all[aria-expanded=true] {flex-direction:row-reverse}
 #see-all[aria-expanded=true] svg {transform:rotate(180deg)}
 .features,.groups {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
@@ -690,8 +696,7 @@ dialog::backdrop {background:#14111f99;backdrop-filter:blur(6px)}
   .bar.wrap {padding-block:15px 12px}
   .bar>.brand {margin-bottom:16px}
   #nav {gap:2px;margin-top:15px}
-  #nav a,#theme-btn,#rail button {min-height:44px}
-  #rail {gap:21px}
+  #nav a,#theme-btn {min-height:44px}
 }
 @media (max-width:960px) {
   :root {--rail-width:0px;--bar:70px}
@@ -712,6 +717,7 @@ dialog::backdrop {background:#14111f99;backdrop-filter:blur(6px)}
   html:not(.ready) #nav {display:flex;flex-wrap:wrap;gap:2px;margin:0}
   html:not(.ready) #nav a {font-size:.88rem;padding:0 8px}
   .hero .wrap {padding-block:calc(var(--bar) + 62px) 74px}
+  .cat {bottom:16px}
 }
 @media (max-width:860px), (min-width:961px) and (max-width:1060px) {
   .hero h1 {font-size:clamp(2.6rem,6.2vw,3.25rem)}
@@ -750,7 +756,8 @@ dialog::backdrop {background:#14111f99;backdrop-filter:blur(6px)}
   .cta {margin-top:26px}
   .cta a,.cta .primary {min-height:45px;padding:0 16px;gap:8px}
   .cta a:last-child {width:45px}
-  .cat {bottom:16px;background:#1c162588;min-height:44px;padding:0 13px;font-size:.86rem}
+  .cat {padding-inline:12px;gap:8px;font-size:.85rem}
+  .cat .clock {padding-left:9px;font-size:.87rem}
   .content>section {padding-block:30px 36px}
   .heading {gap:9px;margin-bottom:14px;flex-wrap:wrap}
   .heading>span,.heading button {font-size:.85rem}
@@ -787,6 +794,11 @@ dialog::backdrop {background:#14111f99;backdrop-filter:blur(6px)}
   .files small {font-size:.81rem}
   dialog {padding:18px 20px}
   .dialog-top h2 {font-size:1.24rem}
+}
+@media (min-width:480px) and (max-width:960px) and (max-height:510px) {
+  .hero .wrap {padding-top:calc(var(--bar) + 20px)}
+  .hero h1 {font-size:2.35rem;margin-block:10px}
+  .cta {margin-top:20px}
 }
 @media screen and (max-width:500px) {
   .details ul {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
